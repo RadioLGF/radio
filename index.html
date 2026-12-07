@@ -120,7 +120,12 @@ h3{font-weight:800;font-size:18px}
 .big{display:flex;flex-direction:column;gap:12px}
 .big .ic{font-size:34px}
 .big p{color:var(--mut)}
-.rank{counter-reset:r;display:flex;flex-direction:column;gap:8px}
+.rank{display:flex;flex-direction:column;gap:8px}
+.rk{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.rk .n{width:24px;font-weight:900;color:var(--or2)}
+.rk img{width:34px;height:34px;border-radius:8px}
+.rk .v{margin-left:auto;font-weight:900}
+.rk.eu{border-color:var(--or)}
 /* perfil */
 .prof{display:grid;grid-template-columns:320px 1fr;gap:16px}
 @media(max-width:860px){.prof{grid-template-columns:1fr}}
@@ -208,6 +213,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0;color:var
    </div>
    <div class="vol">🔈<input type="range" id="vol" min="0" max="1" step="0.01" value="0.9">🔊</div>
    <div class="recent" id="recent"></div>
+   <small class="muted" id="gente" style="display:block;margin-top:12px;font-weight:800"></small>
   </div>
  </div>
 
@@ -240,6 +246,10 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0;color:var
   <div class="card big"><div class="ic">📖</div><h3>Sua história vira música</h3><p>Um amor, um amigo, um jogo inesquecível, uma saudade. As melhores histórias viram música da Landa.</p><button class="btn blue" data-form="historia">Contar minha história</button></div>
   <div class="card big"><div class="ic">🗳️</div><h3>Música da semana</h3><p>Vote na sua favorita na aba Músicas. A mais votada ganha destaque na rádio e no Instagram.</p><a class="btn sec2" href="#musicas">Ir votar</a><small class="muted" id="votoInfo"></small></div>
  </div>
+ <div class="sec grid2">
+  <div class="card"><h3>🗳️ Música da semana · parcial</h3><p class="muted" style="font-size:14px">Votos de quem está no site, atualizando ao vivo.</p><div class="rank" id="rankMus" style="margin-top:12px"><small class="muted">Carregando…</small></div></div>
+  <div class="card"><h3>🏆 Ranking dos ouvintes</h3><p class="muted" style="font-size:14px">Quem mais soma pontos ouvindo, votando e participando.</p><div class="rank" id="rankOuv" style="margin-top:12px"><small class="muted">Carregando…</small></div></div>
+ </div>
  <div class="sec">
   <h2>Desafios</h2>
   <p class="sub">Desafios de constância para quem é da casa. Cumpriu, a conquista aparece no seu perfil.</p>
@@ -262,7 +272,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0;color:var
   </div>
  </div>
  <div class="sec"><h2>Conquistas</h2><div class="badges" id="badges" style="margin-top:14px"></div></div>
- <div class="card sec"><h3>Seus dados</h3><p class="muted" style="font-size:14px">Seu perfil, pontos e conquistas ficam salvos só neste aparelho. Não pedimos cadastro. Recados e histórias que você envia ficam com a rádio só para responder e escolher o que vai ao ar.</p><button class="btn sec2" id="zerar" style="margin-top:12px">Apagar meus dados deste aparelho</button></div>
+ <div class="card sec"><h3>Seus dados</h3><p class="muted" style="font-size:14px">Seu perfil fica salvo neste aparelho, sem cadastro. Para o ranking, a rádio guarda só seu apelido, avatar e números (pontos, minutos, curtidas) ligados a um código anônimo. Não guardamos nome completo, e-mail nem telefone. Recados e histórias que você envia ficam com a rádio só para responder e escolher o que vai ao ar.</p><button class="btn sec2" id="zerar" style="margin-top:12px">Apagar meus dados deste aparelho</button></div>
 </section>
 
 <!-- MAIS -->
@@ -325,7 +335,8 @@ let MUS=[];
 const KEY='radiolgf-v1';
 const novo=()=>({uid:Math.random().toString(36).slice(2,10),nome:'',av:'🎧',pts:0,dias:{},min:0,curt:[],baix:[],votos:{},msgs:0,hist:0,prev:0,badges:{},miss:{}});
 let S;try{S=Object.assign(novo(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=novo()}
-const salvar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+window.NET=window.NET||{likes:{},plays:{},votos:{},ok:false};
+const salvar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};if(NET.perfil)NET.perfil()};
 const dia=(d=hoje())=>(S.dias[d]=S.dias[d]||{v:1,m:0,a:0});
 dia();salvar();
 
@@ -368,9 +379,9 @@ function missoes(){$('#missoes').innerHTML=MISS.map(([k,t,p,f])=>{const ok=f();i
 /* ---------- player ---------- */
 const live=new Audio();live.preload='none';
 const prev=new Audio();prev.preload='none';
-let liveOn=false,curPrev=null;
+let liveOn=false,curPrev=null;const tocou=new Set();
 function capaDe(t){const m=MUS.find(x=>x.t.toLowerCase()===String(t||'').toLowerCase());return m?'capas/'+m.id+'.jpg':null}
-function setLiveUI(){document.body.classList.toggle('playing',liveOn);$('#liveIcon').innerHTML=liveOn?PAUSE:PLAY;$('#heroPlay').textContent=liveOn?'❚❚ Pausar':'▶ Ouvir ao vivo'}
+function setLiveUI(){if(NET.ao)NET.ao(liveOn);document.body.classList.toggle('playing',liveOn);$('#liveIcon').innerHTML=liveOn?PAUSE:PLAY;$('#heroPlay').textContent=liveOn?'❚❚ Pausar':'▶ Ouvir ao vivo'}
 function tocarLive(){if(liveOn){live.pause();live.src='';liveOn=false;setLiveUI();return}
  pararPrev();live.src=STREAM+'?t='+Date.now();live.volume=+$('#vol').value;live.play().then(()=>{liveOn=true;setLiveUI();if(!S.miss['firstlive']){S.miss['firstlive']=1}}).catch(()=>toast('Não deu para tocar agora. Tenta de novo em instantes.'))}
 $('#livePlay').onclick=tocarLive;$('#heroPlay').onclick=tocarLive;
@@ -394,6 +405,7 @@ function tocarPrev(id){if(curPrev===id){if(prev.paused){prev.play()}else{prev.pa
  $('#mini').classList.add('on');$('#miniImg').src='capas/'+id+'.jpg';$('#miniT').textContent=m.t;$('#miniS').textContent='Landa · prévia';
  $$('.song').forEach(e=>e.classList.toggle('cur',e.dataset.id===id));
  if(!S.miss['pv'+id]){S.miss['pv'+id]=1;S.prev++;}
+ if(!tocou.has(id)){tocou.add(id);if(NET.play)NET.play(id)}
  if(!S.miss[hoje()+'p']){S.miss[hoje()+'p']=1;ganhar(2,'ouviu uma prévia')}else{salvar();checar()}
  missoes()}
 prev.onplay=()=>{$('#miniIcon').innerHTML=PAUSE;$$('.song').forEach(e=>{if(e.dataset.id===curPrev)e.querySelector('.im button').innerHTML='<svg viewBox="0 0 24 24">'+PAUSE+'</svg>'})};
@@ -409,13 +421,13 @@ function lista(){const q=($('#busca').value||'').toLowerCase().normalize('NFD').
  if(filtro==='curtidas')l=l.filter(m=>S.curt.includes(m.id));if(filtro==='sorte')l=[...l].sort(()=>Math.random()-.5);
  const sem=semana(),votou=S.votos[sem];
  $('#songs').innerHTML=l.length?l.map(m=>`<div class="song ${curPrev===m.id?'cur':''}" data-id="${m.id}"><div class="im" style="background-image:url(capas/${m.id}.jpg)"><button aria-label="Ouvir ${esc(m.t)}" data-play="${m.id}"><svg viewBox="0 0 24 24">${curPrev===m.id&&!prev.paused?PAUSE:PLAY}</svg></button></div>
- <div class="bd"><b>${esc(m.t)}</b><small>Landa · ${mmss(m.d)}</small><div class="acts">
+ <div class="bd"><b>${esc(m.t)}</b><small>Landa · ${mmss(m.d)}${NET.likes[m.id]?' · ❤ '+NET.likes[m.id]:''}${NET.plays[m.id]?' · ▶ '+NET.plays[m.id]:''}</small><div class="acts">
  <button data-like="${m.id}" class="${S.curt.includes(m.id)?'liked':''}" aria-label="Curtir">${S.curt.includes(m.id)?'❤':'♡'}</button>
  <button data-vote="${m.id}" class="${votou===m.id?'voted':''}" ${votou&&votou!==m.id?'disabled style="opacity:.4"':''} aria-label="Votar">🗳️ ${votou===m.id?'Votou':'Votar'}</button>
  <a href="musicas/${m.id}.mp3" download="${esc(m.t)} - Landa (Rádio LGF).mp3" data-dl="${m.id}" aria-label="Baixar">⬇</a></div></div></div>`).join(''):'<p class="muted">Nenhuma música por aqui ainda.</p>'}
 $('#songs').addEventListener('click',e=>{const p=e.target.closest('[data-play]'),l=e.target.closest('[data-like]'),v=e.target.closest('[data-vote]'),d=e.target.closest('[data-dl]');
  if(p)tocarPrev(p.dataset.play);
- if(l){const id=l.dataset.like,i=S.curt.indexOf(id);if(i<0){S.curt.push(id);if(!S.miss[hoje()+'c']){S.miss[hoje()+'c']=1;ganhar(3,'curtiu uma música')}else{salvar();checar()}}else{S.curt.splice(i,1);salvar()}missoes();lista()}
+ if(l){const id=l.dataset.like,i=S.curt.indexOf(id);if(NET.like)NET.like(id,i<0);if(i<0){S.curt.push(id);if(!S.miss[hoje()+'c']){S.miss[hoje()+'c']=1;ganhar(3,'curtiu uma música')}else{salvar();checar()}}else{S.curt.splice(i,1);salvar()}missoes();lista()}
  if(v&&!v.disabled)votar(v.dataset.vote);
  if(d&&!S.baix.includes(d.dataset.dl)){S.baix.push(d.dataset.dl);ganhar(2,'baixou uma música')}});
 $('#busca').oninput=lista;
@@ -431,7 +443,7 @@ function enviado(){if(!pend)return;const{tipo,extra}=pend;pend=null;
  if(tipo==='voto'){S.votos[extra.semana]=extra.musica_id;S.miss[hoje()+'r']=1;ganhar(5,'voto registrado');lista();votoInfo()}
  if(tipo==='loja')toast('📬 Combinado! A gente avisa quando a loja abrir.');
  missoes()}
-function votar(id){const m=MUS.find(x=>x.id===id);abrir('voto',{musica:m.t,musica_id:id,semana:semana()})}
+function votar(id){const m=MUS.find(x=>x.id===id);if(NET.ok&&NET.votar){NET.votar(id).then(()=>{S.votos[semana()]=id;S.miss[hoje()+'r']=1;ganhar(5,'voto em '+m.t);lista();votoInfo()}).catch(()=>toast('Seu voto desta semana já foi registrado.'))}else abrir('voto',{musica:m.t,musica_id:id,semana:semana()})}
 $$('[data-form]').forEach(b=>b.onclick=()=>abrir(b.dataset.form));
 function votoInfo(){const v=S.votos[semana()];const m=v&&MUS.find(x=>x.id===v);$('#votoInfo').textContent=m?'Seu voto desta semana: '+m.t:'Você ainda não votou esta semana.'}
 
@@ -462,7 +474,50 @@ addEventListener('hashchange',aba);
 /* ---------- início ---------- */
 fetch('musicas.json').then(r=>r.json()).then(l=>{MUS=l.map((m,i)=>Object.assign(m,{n:i}));lista();$('#npCover').style.backgroundImage='url(capas/'+MUS[Math.floor(Math.random()*MUS.length)].id+'.jpg)';info();setInterval(info,20000)}).catch(()=>{});
 const primeiraHoje=!S.miss[hoje()+'visit'];if(primeiraHoje){S.miss[hoje()+'visit']=1;S.pts+=2;dia().a+=2;salvar();setTimeout(()=>toast('👋 Bom te ver! +2 pela visita de hoje · sequência: '+seqVisita()+' dia(s)'),800)}
+window.APP={S:()=>S,lista,semana,hoje,esc,capaDe:t=>capaDe(t),seqVisita,seqOuvir,BADN:()=>Object.keys(S.badges).length,MUS:()=>MUS};
 checar();missoes();aba();$('#ptsTop').textContent=S.pts;
+</script>
+<script type="module">
+const CFG={apiKey:"AIzaSyCeeCX5kKRm4VvF9euwQmDV21q-pgdMUQw",authDomain:"radio-lgf.firebaseapp.com",databaseURL:"https://radio-lgf-default-rtdb.firebaseio.com",projectId:"radio-lgf",appId:"1:832505348743:web:dbb7e6ec8c07a0d3502e22"};
+const G='https://www.gstatic.com/firebasejs/10.12.2/';
+const NET=window.NET,A=window.APP;
+try{
+ const {initializeApp}=await import(G+'firebase-app.js');
+ const F=await import(G+'firebase-database.js');
+ const Au=await import(G+'firebase-auth.js');
+ const app=initializeApp(CFG),db=F.getDatabase(app),auth=Au.getAuth(app);
+ const u=await new Promise(res=>{Au.onAuthStateChanged(auth,x=>{if(x)res(x);else Au.signInAnonymously(auth).catch(()=>res(null))});setTimeout(()=>res(null),9000)});
+ if(u){
+  const uid=u.uid,R=p=>F.ref(db,p);NET.ok=true;
+  const esc=A.esc;
+  /* presença */
+  const me=R('online/'+uid);let ao=false;
+  const pres=()=>F.set(me,{t:F.serverTimestamp(),ao}).catch(()=>{});
+  F.onValue(R('.info/connected'),s=>{if(s.val()){F.onDisconnect(me).remove();pres()}});
+  NET.ao=v=>{if(v!==ao){ao=v;pres()}};
+  setInterval(pres,120000);
+  F.onValue(R('online'),s=>{const v=s.val()||{},now=Date.now();let n=0,o=0;for(const k in v){if(now-(v[k].t||0)<300000){n++;if(v[k].ao)o++}}const g=document.getElementById('gente');if(g)g.textContent='👥 '+n+(n===1?' pessoa':' pessoas')+' no site agora · 🎧 '+o+' ouvindo'});
+  /* perfil público (apelido, avatar e números) */
+  let tm=null,last='';
+  NET.perfil=()=>{clearTimeout(tm);tm=setTimeout(()=>{const S=A.S();const d={nome:(S.nome||'Ouvinte').slice(0,24),av:S.av||'🎧',pts:S.pts,seqV:A.seqVisita(),seqO:A.seqOuvir(),min:S.min,curt:S.curt.length,msgs:S.msgs+S.hist,votos:Object.keys(S.votos).length,badges:A.BADN()};const k=JSON.stringify(d);if(k===last)return;last=k;F.set(R('u/'+uid),Object.assign(d,{upd:F.serverTimestamp()})).catch(e=>{last=''})},1500)};
+  NET.perfil();
+  /* curtidas e plays */
+  F.onValue(R('likes'),s=>{NET.likes=s.val()||{};A.lista()});
+  F.onValue(R('plays'),s=>{NET.plays=s.val()||{};A.lista()});
+  const minhas=(await F.get(R('ul/'+uid))).val()||{};
+  NET.like=(m,on)=>{const up={};up['ul/'+uid+'/'+m]=on?true:null;up['likes/'+m]=F.increment(on?1:-1);if(!!minhas[m]===on)return;if(on)minhas[m]=true;else delete minhas[m];F.update(R('/'),up).catch(()=>{})};
+  for(const m of A.S().curt){if(!minhas[m])NET.like(m,true)}
+  NET.play=m=>F.runTransaction(R('plays/'+m),v=>(v||0)+1).catch(()=>{});
+  /* votos da semana */
+  const sem=A.semana();
+  NET.votar=m=>F.set(R('votos/'+sem+'/'+uid),m);
+  F.onValue(R('votos/'+sem),s=>{const v=s.val()||{},c={};for(const k in v)c[v[k]]=(c[v[k]]||0)+1;const MUS=A.MUS();const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,5);const el=document.getElementById('rankMus');if(!el)return;
+   el.innerHTML=top.length?top.map(([m,n],i)=>{const x=MUS.find(y=>y.id===m);return x?`<div class="rk"><span class="n">${i+1}</span><img src="capas/${m}.jpg" alt=""><span>${esc(x.t)}</span><span class="v">${n} ${n===1?'voto':'votos'}</span></div>`:''}).join(''):'<small class="muted">Ninguém votou ainda nesta semana. Seja o primeiro na aba Músicas!</small>'});
+  /* ranking dos ouvintes */
+  F.onValue(F.query(R('u'),F.orderByChild('pts'),F.limitToLast(10)),s=>{const l=[];s.forEach(c=>{l.push([c.key,c.val()])});l.reverse();const el=document.getElementById('rankOuv');if(!el)return;
+   el.innerHTML=l.length?l.map(([k,v],i)=>`<div class="rk ${k===uid?'eu':''}"><span class="n">${i+1}</span><span style="font-size:22px">${esc(v.av||'🎧')}</span><span>${esc(v.nome||'Ouvinte')}${k===uid?' (você)':''}<br><small class="muted">🔥 ${v.seqV||0} dias · 🎧 ${v.min||0} min</small></span><span class="v">${v.pts||0} pts</span></div>`).join(''):'<small class="muted">O ranking começa agora.</small>'});
+ }
+}catch(e){console.warn('rede off',e)}
 </script>
 </body>
 </html>
