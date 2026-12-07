@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rádio LGF</title>
+<meta name="description" content="Rádio LGF: rádio independente com músicas originais da Landa, feitas a partir de histórias reais. Ouça ao vivo, vote, mande recado e ganhe conquistas.">
+<meta name="theme-color" content="#0B1020">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FF6B1A'/%3E%3Ctext x='32' y='42' font-family='Arial Black,Arial' font-weight='900' font-size='24' fill='white' text-anchor='middle'%3ELGF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B1020;--bg2:#121933;--card:#161F3D;--line:#25305A;--tx:#F4F6FF;--mut:#9AA6CF;--or:#FF6B1A;--or2:#FF8A3D;--bl:#1E5BFF;--bl2:#5C8BFF;--ok:#2BD67B;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font-family:Nunito,system-ui,sans-serif;line-height:1.5;min-height:100vh;padding-bottom:90px}
+a{color:var(--or2)}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+/* topo */
+header{position:sticky;top:0;z-index:30;background:rgba(11,16,32,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:16px;height:64px}
+.logo{display:flex;align-items:center;text-decoration:none}
+.logo b{background:var(--or);color:#fff;font-weight:900;font-size:22px;letter-spacing:-.5px;padding:4px 11px 5px;border-radius:11px;position:relative;z-index:1}
+.logo i{font-style:normal;background:var(--bl);color:#fff;font-weight:800;font-size:10px;letter-spacing:2.2px;padding:4px 8px 4px 13px;margin-left:-6px;border-radius:0 7px 7px 0}
+nav.tabs{display:flex;gap:4px;margin-left:auto}
+nav.tabs a{color:var(--mut);text-decoration:none;font-weight:800;font-size:15px;padding:8px 14px;border-radius:12px;display:flex;align-items:center;gap:7px}
+nav.tabs a.on{color:#fff;background:var(--card)}
+nav.tabs a svg{width:18px;height:18px}
+.pts{display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:99px;color:var(--or2)}
+@media(max-width:760px){
+ header{backdrop-filter:none;background:rgba(11,16,32,.98)}
+ .songs{grid-template-columns:repeat(2,1fr);gap:10px}
+ .song .bd b{font-size:14px}
+ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(11,16,32,.97);border-top:1px solid var(--line);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));margin:0}
+ nav.tabs a{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px}
+ nav.tabs a svg{width:22px;height:22px}
+ .pts{margin-left:auto}
+ body{padding-bottom:150px}
+}
+.panel{display:none;padding:28px 0 20px;animation:in .35s ease}
+.panel.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-weight:900;font-size:clamp(32px,6vw,56px);line-height:1.02;letter-spacing:-1.5px}
+h2{font-weight:900;font-size:26px;letter-spacing:-.5px;margin-bottom:6px}
+h3{font-weight:800;font-size:18px}
+.sub{color:var(--mut);font-size:17px;max-width:620px}
+.sec{margin-top:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:900;padding:13px 20px;border-radius:14px;background:var(--or);color:#fff;text-decoration:none;font-size:16px;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.sec2{background:transparent;border:2px solid var(--line);color:var(--tx)}
+.btn.blue{background:var(--bl)}
+.pill{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:13px;padding:5px 11px;border-radius:99px;background:rgba(255,107,26,.14);color:var(--or2)}
+.dot{width:8px;height:8px;border-radius:50%;background:#FF3B3B;box-shadow:0 0 0 0 rgba(255,59,59,.7);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,59,59,0)}100%{box-shadow:0 0 0 0 rgba(255,59,59,0)}}
+/* ao vivo */
+.live{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center}
+@media(max-width:860px){.live{grid-template-columns:1fr}}
+.deck{position:relative;background:linear-gradient(145deg,#1A2550,#0F1530);border:1px solid var(--line);border-radius:28px;padding:22px;overflow:hidden}
+.deck .cover{width:100%;aspect-ratio:1;border-radius:20px;background:#222 center/cover;box-shadow:0 30px 60px rgba(0,0,0,.45);transition:transform .6s}
+.playing .deck .cover{transform:scale(1.02)}
+.np{display:flex;align-items:center;gap:14px;margin-top:18px}
+.bigplay{width:72px;height:72px;flex:none;border-radius:50%;background:var(--or);display:grid;place-items:center;box-shadow:0 10px 30px rgba(255,107,26,.45)}
+.bigplay svg{width:30px;height:30px;fill:#fff}
+.np .t{font-weight:900;font-size:21px;line-height:1.15}
+.np .a{color:var(--mut);font-weight:700}
+.eq{display:flex;gap:3px;align-items:flex-end;height:22px;margin-left:auto}
+.eq span{width:4px;background:var(--or2);border-radius:2px;height:4px}
+.playing .eq span{animation:eq .9s ease-in-out infinite}
+.eq span:nth-child(2){animation-delay:.2s}.eq span:nth-child(3){animation-delay:.4s}.eq span:nth-child(4){animation-delay:.1s}
+@keyframes eq{0%,100%{height:4px}50%{height:22px}}
+.vol{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--mut);font-size:14px}
+.vol input{flex:1;accent-color:var(--or)}
+.recent{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.recent div{display:flex;align-items:center;gap:12px}
+.recent img{width:44px;height:44px;border-radius:10px}
+.recent small{color:var(--mut)}
+.landa{display:flex;gap:16px;align-items:center}
+.ava{width:64px;height:64px;flex:none;border-radius:20px;display:grid;place-items:center;font-weight:900;font-size:26px;color:#fff;background:linear-gradient(135deg,var(--or),#FF3B8A)}
+.ava.bl{background:linear-gradient(135deg,var(--bl),#7A5CFF)}
+.ava.gr{background:linear-gradient(135deg,#0FB37A,#1E5BFF)}
+.ava.yw{background:linear-gradient(135deg,#FFB800,#FF6B1A)}
+.miss{display:flex;flex-direction:column;gap:10px}
+.mis{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}
+.mis .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:14px}
+.mis.ok .ck{background:var(--ok);border-color:var(--ok)}
+.mis .xp{margin-left:auto;font-weight:900;color:var(--or2);font-size:14px}
+/* músicas */
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.tools input{flex:1;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--tx);font:inherit}
+.chip{padding:9px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14px}
+.chip.on{background:var(--tx);color:var(--bg)}
+.songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.song{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.song .im{position:relative;aspect-ratio:1;background:#222 center/cover}
+.song .im button{position:absolute;right:10px;bottom:10px;width:46px;height:46px;border-radius:50%;background:var(--or);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.song .im button svg{width:20px;height:20px;fill:#fff}
+.song .bd{padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px;flex:1}
+.song .bd b{font-weight:900;font-size:16px;line-height:1.2}
+.song .bd small{color:var(--mut)}
+.acts{display:flex;gap:6px;margin-top:auto}
+.acts button,.acts a{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:13px;padding:8px 4px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);color:var(--tx);text-decoration:none}
+.acts .liked{background:rgba(255,59,138,.16);border-color:#FF3B8A;color:#FF7AB0}
+.acts .voted{background:rgba(30,91,255,.2);border-color:var(--bl);color:#9DB8FF}
+.song.cur{outline:3px solid var(--or)}
+/* mini player */
+.mini{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(18,25,51,.97);border-top:1px solid var(--line);display:none}
+.mini.on{display:block}
+.mini .in{display:flex;align-items:center;gap:12px;height:68px}
+.mini img{width:46px;height:46px;border-radius:10px;background:#222}
+.mini .bar{position:absolute;top:0;left:0;height:3px;background:var(--or);width:0}
+.mini b{font-weight:900}
+.mini small{color:var(--mut);display:block;font-size:13px}
+.mini .pb{width:44px;height:44px;border-radius:50%;background:var(--or);display:grid;place-items:center;margin-left:auto;flex:none}
+.mini .pb svg{width:18px;height:18px;fill:#fff}
+@media(max-width:760px){.mini{bottom:64px}}
+/* comunidade */
+.big{display:flex;flex-direction:column;gap:12px}
+.big .ic{font-size:34px}
+.big p{color:var(--mut)}
+.rank{counter-reset:r;display:flex;flex-direction:column;gap:8px}
+/* perfil */
+.prof{display:grid;grid-template-columns:320px 1fr;gap:16px}
+@media(max-width:860px){.prof{grid-template-columns:1fr}}
+.me{text-align:center}
+.me .av{width:96px;height:96px;margin:0 auto 10px;border-radius:30px;display:grid;place-items:center;font-size:48px;background:var(--bg2);border:2px solid var(--line)}
+.me input{background:var(--bg2);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:9px 12px;font:inherit;font-weight:800;text-align:center;width:100%;margin-top:6px}
+.avs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.avs button{width:40px;height:40px;border-radius:12px;background:var(--bg2);font-size:22px;border:1px solid var(--line)}
+.avs button.on{border-color:var(--or)}
+.lvl{margin-top:16px;text-align:left}
+.lvl .row{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+.prog{height:12px;border-radius:99px;background:var(--bg2);overflow:hidden;margin-top:6px;border:1px solid var(--line)}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--or),#FF3B8A);width:0;transition:width .8s}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.st{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.st b{display:block;font-size:30px;font-weight:900;line-height:1}
+.st small{color:var(--mut);font-weight:700}
+.st.hot b{color:var(--or2)}
+.heat{display:grid;grid-template-rows:repeat(7,14px);grid-auto-flow:column;grid-auto-columns:14px;gap:4px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
+.heat i{border-radius:4px;background:var(--bg2);border:1px solid var(--line)}
+.heat i.l1{background:#7A3A14;border-color:#7A3A14}.heat i.l2{background:#C2541A;border-color:#C2541A}.heat i.l3{background:var(--or);border-color:var(--or)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bdg{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;opacity:.45;filter:grayscale(1)}
+.bdg.ok{opacity:1;filter:none;border-color:var(--or)}
+.bdg .e{font-size:32px}
+.bdg b{display:block;font-weight:900;font-size:14px;margin-top:4px}
+.bdg small{color:var(--mut);font-size:12px;line-height:1.3;display:block}
+/* mais */
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.team .card{display:flex;gap:14px;align-items:flex-start}
+.team p{color:var(--mut);font-size:14px}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.lk{display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--tx);font-weight:800}
+.lk small{display:block;color:var(--mut);font-weight:700}
+.lk .e{font-size:26px}
+.soon{position:relative;overflow:hidden}
+.soon:after{content:'EM BREVE';position:absolute;top:14px;right:-34px;transform:rotate(35deg);background:var(--bl);color:#fff;font-weight:900;font-size:11px;letter-spacing:2px;padding:4px 40px}
+.prod{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:14px}
+.prod .card{text-align:center}
+.prod .e{font-size:44px}
+footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0;color:var(--mut);font-size:14px}
+.toast{position:fixed;left:50%;top:80px;transform:translate(-50%,-20px);background:#fff;color:#0B1020;font-weight:900;padding:12px 18px;border-radius:14px;box-shadow:0 20px 40px rgba(0,0,0,.4);opacity:0;transition:.3s;z-index:60;display:flex;gap:10px;align-items:center;max-width:92vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.muted{color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:760px){.songs{grid-template-columns:repeat(2,1fr);gap:10px}.live .deck{order:-1}.song .im button{width:40px;height:40px}.acts button,.acts a{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+ <a class="logo" href="#aovivo" aria-label="Rádio LGF"><b>LGF</b><i>RÁDIO</i></a>
+ <nav class="tabs" id="tabs">
+  <a href="#aovivo" data-t="aovivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="2.5"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19A10 10 0 0 1 5 5"/></svg>Ao vivo</a>
+  <a href="#musicas" data-t="musicas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Músicas</a>
+  <a href="#comunidade" data-t="comunidade"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Comunidade</a>
+  <a href="#perfil" data-t="perfil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Perfil</a>
+  <a href="#mais" data-t="mais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mais</a>
+ </nav>
+ <span class="pts" title="Seus pontos"><span>⚡</span><span id="ptsTop">0</span></span>
+</div></header>
+
+<main class="wrap">
+<!-- AO VIVO -->
+<section class="panel" data-p="aovivo">
+ <div class="live" id="live">
+  <div>
+   <span class="pill"><span class="dot"></span> NO AR AGORA</span>
+   <h1 style="margin-top:14px">Histórias de verdade<br>viram <span style="color:var(--or)">música</span>.</h1>
+   <p class="sub" style="margin-top:14px">A Rádio LGF toca 24 horas músicas originais da Landa, cada uma nascida de uma história real. Dá o play, curte, vota e manda a sua história.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
+    <button class="btn" id="heroPlay">▶ Ouvir ao vivo</button>
+    <a class="btn sec2" href="#comunidade">Mandar minha história</a>
+   </div>
+   <div class="card sec" style="margin-top:28px">
+    <h3>Missões de hoje</h3>
+    <div class="miss" id="missoes" style="margin-top:12px"></div>
+   </div>
+  </div>
+  <div class="deck">
+   <div class="cover" id="npCover"></div>
+   <div class="np">
+    <button class="bigplay" id="livePlay" aria-label="Tocar ao vivo"><svg viewBox="0 0 24 24" id="liveIcon"><path d="M8 5v14l11-7z"/></svg></button>
+    <div><div class="t" id="npTitle">Rádio LGF</div><div class="a" id="npArtist">Clique para ouvir ao vivo</div></div>
+    <div class="eq"><span></span><span></span><span></span><span></span></div>
+   </div>
+   <div class="vol">🔈<input type="range" id="vol" min="0" max="1" step="0.01" value="0.9">🔊</div>
+   <div class="recent" id="recent"></div>
+  </div>
+ </div>
+
+ <div class="sec grid2">
+  <div class="card landa"><div class="ava">L</div><div><h3>Landa, a voz da rádio</h3><p class="muted">Compositora e apresentadora. Escuta as histórias que chegam e transforma em música.</p></div></div>
+  <div class="card landa"><div class="ava bl">🏆</div><div><h3>Ouvir vale pontos</h3><p class="muted">Cada minuto ouvindo, cada voto e cada recado somam pontos, sequências e conquistas no seu perfil.</p></div></div>
+ </div>
+</section>
+
+<!-- MÚSICAS -->
+<section class="panel" data-p="musicas">
+ <h2>Músicas da Landa</h2>
+ <p class="sub">Escuta, curte, vota na música da semana e baixa as que você mais gosta.</p>
+ <div class="tools">
+  <input id="busca" type="search" placeholder="Buscar música…" aria-label="Buscar música">
+  <button class="chip on" data-f="todas">Todas</button>
+  <button class="chip" data-f="curtidas">❤ Curtidas</button>
+  <button class="chip" data-f="sorte">🎲 Surpreenda</button>
+ </div>
+ <div class="songs" id="songs"></div>
+ <p class="note">As músicas da Rádio LGF são criações originais. Baixe para ouvir; não é permitido revender ou republicar como sua.</p>
+</section>
+
+<!-- COMUNIDADE -->
+<section class="panel" data-p="comunidade">
+ <h2>Comunidade</h2>
+ <p class="sub">A rádio é feita com quem escuta. Manda recado, conta sua história, vota e entra nos desafios.</p>
+ <div class="grid2 sec" style="margin-top:20px">
+  <div class="card big"><div class="ic">🎙️</div><h3>Fala com a Landa</h3><p>Recado, pedido de música ou um alô pra alguém. Ela lê tudo e escolhe o que vai ao ar.</p><button class="btn" data-form="recado">Mandar recado</button></div>
+  <div class="card big"><div class="ic">📖</div><h3>Sua história vira música</h3><p>Um amor, um amigo, um jogo inesquecível, uma saudade. As melhores histórias viram música da Landa.</p><button class="btn blue" data-form="historia">Contar minha história</button></div>
+  <div class="card big"><div class="ic">🗳️</div><h3>Música da semana</h3><p>Vote na sua favorita na aba Músicas. A mais votada ganha destaque na rádio e no Instagram.</p><a class="btn sec2" href="#musicas">Ir votar</a><small class="muted" id="votoInfo"></small></div>
+ </div>
+ <div class="sec">
+  <h2>Desafios</h2>
+  <p class="sub">Desafios de constância para quem é da casa. Cumpriu, a conquista aparece no seu perfil.</p>
+  <div class="grid2" style="margin-top:16px" id="desafios"></div>
+ </div>
+</section>
+
+<!-- PERFIL -->
+<section class="panel" data-p="perfil">
+ <div class="prof">
+  <div class="card me">
+   <div class="av" id="meAv">🎧</div>
+   <input id="meNome" maxlength="24" placeholder="Seu apelido" aria-label="Seu apelido">
+   <div class="avs" id="avs"></div>
+   <div class="lvl"><div class="row"><span id="lvName">Nível 1</span><span id="lvPts">0 pts</span></div><div class="prog"><i id="lvBar"></i></div><small class="muted" id="lvNext"></small></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:16px">
+   <div class="stats" id="stats"></div>
+   <div class="card"><h3>Seus dias na rádio</h3><p class="muted" style="font-size:14px">Cada quadradinho é um dia. Quanto mais forte, mais você participou.</p><div class="heat" id="heat"></div></div>
+  </div>
+ </div>
+ <div class="sec"><h2>Conquistas</h2><div class="badges" id="badges" style="margin-top:14px"></div></div>
+ <div class="card sec"><h3>Seus dados</h3><p class="muted" style="font-size:14px">Seu perfil, pontos e conquistas ficam salvos só neste aparelho. Não pedimos cadastro. Recados e histórias que você envia ficam com a rádio só para responder e escolher o que vai ao ar.</p><button class="btn sec2" id="zerar" style="margin-top:12px">Apagar meus dados deste aparelho</button></div>
+</section>
+
+<!-- MAIS -->
+<section class="panel" data-p="mais">
+ <h2>Quem somos</h2>
+ <p class="sub">A Rádio LGF é uma rádio independente de músicas originais. Cada música nasce de uma história real, de quem a gente conhece ou de quem manda pra gente, e ganha forma com ferramentas de criação musical com IA. A ideia é simples: pegar o que a vida tem de bonito, engraçado ou difícil e devolver em forma de música, de graça, 24 horas por dia.</p>
+ <div class="sec">
+  <h3 style="margin-bottom:12px">O time por trás do som</h3>
+  <div class="team">
+   <div class="card"><div class="ava">L</div><div><h3>Landa</h3><p>Compositora e apresentadora. Transforma as histórias em letra e melodia e conversa com quem escuta.</p></div></div>
+   <div class="card"><div class="ava bl">Í</div><div><h3>Íris</h3><p>Coordenação. Organiza a programação, os desafios e o cuidado com os recados que chegam.</p></div></div>
+   <div class="card"><div class="ava gr">🎛️</div><div><h3>Estúdio LGF</h3><p>Especialistas em som, capa e design que deixam cada lançamento com a cara da rádio.</p></div></div>
+   <div class="card"><div class="ava yw">🎮</div><div><h3>Comunidade</h3><p>Especialistas em jogos e engajamento que criam os desafios, pontos e conquistas do site.</p></div></div>
+  </div>
+ </div>
+ <div class="sec">
+  <h3 style="margin-bottom:12px">Siga a LGF</h3>
+  <div class="links">
+   <a class="lk" href="https://www.instagram.com/lgf.brasa" target="_blank" rel="noopener"><span class="e">📸</span><span>Instagram<small>@lgf.brasa</small></span></a>
+   <a class="lk" href="https://www.youtube.com/@lgf.b" target="_blank" rel="noopener"><span class="e">🎮</span><span>LGF Games<small>YouTube @lgf.b</small></span></a>
+   <div class="lk soon"><span class="e">🎧</span><span>Spotify<small>Músicas da Landa em breve</small></span></div>
+   <a class="lk" href="https://usa3.fastcast4u.com:2199/tunein/radiolgf.pls"><span class="e">📻</span><span>Ouvir no app de rádio<small>VLC, Winamp e outros</small></span></a>
+  </div>
+ </div>
+ <div class="sec">
+  <h2>Loja LGF</h2>
+  <p class="sub">Camisetas e produtos da LGF estão chegando. Deixa seu tamanho que a gente avisa quando abrir.</p>
+  <div class="prod">
+   <div class="card soon"><div class="e">👕</div><b>Camiseta LGF</b></div>
+   <div class="card soon"><div class="e">🧥</div><b>Moletom</b></div>
+   <div class="card soon"><div class="e">🧢</div><b>Boné</b></div>
+   <div class="card soon"><div class="e">☕</div><b>Caneca</b></div>
+  </div>
+  <button class="btn" data-form="loja" style="margin-top:16px">Avise-me quando abrir</button>
+ </div>
+</section>
+</main>
+
+<footer><div class="wrap">Rádio LGF · uma casa do Condado · Oferecimento: Talentiza RH</div></footer>
+
+<div class="mini" id="mini"><div class="bar" id="miniBar"></div><div class="wrap in">
+ <img id="miniImg" alt=""><div><b id="miniT">—</b><small id="miniS">Prévia</small></div>
+ <button class="pb" id="miniPb" aria-label="Pausar"><svg viewBox="0 0 24 24" id="miniIcon"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://tally.so/widgets/embed.js" async></script>
+<script>
+const STREAM='https://usa3.fastcast4u.com/proxy/radiolgf/stream';
+const INFO='https://usa3.fastcast4u.com:2199/rpc/radiolgf/streaminfo.get';
+const FORMS={recado:'PR6zK1',historia:'EqXx9l',loja:'rD6o7o',voto:'1Wl98g'};
+const PLAY='<path d="M8 5v14l11-7z"/>',PAUSE='<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const semana=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return d.getFullYear()+'-S'+String(1+Math.round(((d-w1)/864e5-3+(w1.getDay()+6)%7)/7)).padStart(2,'0')};
+let MUS=[];
+
+/* ---------- estado (fica só neste aparelho) ---------- */
+const KEY='radiolgf-v1';
+const novo=()=>({uid:Math.random().toString(36).slice(2,10),nome:'',av:'🎧',pts:0,dias:{},min:0,curt:[],baix:[],votos:{},msgs:0,hist:0,prev:0,badges:{},miss:{}});
+let S;try{S=Object.assign(novo(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=novo()}
+const salvar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const dia=(d=hoje())=>(S.dias[d]=S.dias[d]||{v:1,m:0,a:0});
+dia();salvar();
+
+function toast(t){const e=$('#toast');e.innerHTML=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+function ganhar(p,motivo){S.pts+=p;dia().a+=p;salvar();$('#ptsTop').textContent=S.pts;if(motivo)toast('⚡ +'+p+' · '+motivo);checar();render()}
+
+/* sequências */
+function seq(filtro){let n=0;const d=new Date();for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const x=S.dias[k];if(x&&filtro(x))n++;else if(n>0||k!==hoje())break;d.setDate(d.getDate()-1);if(n>400)break}return n}
+const seqVisita=()=>seq(x=>x.v),seqOuvir=()=>seq(x=>x.m>=5);
+
+/* níveis */
+const NIV=[[0,'Ouvinte'],[50,'Fã'],[150,'Da casa'],[350,'Fiel'],[700,'Lenda da LGF'],[1200,'Ícone'],[2000,'Hall da Fama']];
+function nivel(){let i=0;while(i<NIV.length-1&&S.pts>=NIV[i+1][0])i++;return i}
+
+/* conquistas */
+const BAD=[
+ ['primeiro','🎧','Primeiro play','Ouviu a rádio ao vivo pela primeira vez',()=>S.min>=1],
+ ['hora','⏱️','Uma hora de som','60 minutos ouvindo ao vivo',()=>S.min>=60],
+ ['maratona','🏃','Maratonista','10 horas ouvindo ao vivo',()=>S.min>=600],
+ ['seq3','🔥','Pegando fogo','3 dias seguidos visitando',()=>seqVisita()>=3],
+ ['seq7','📅','Semana cheia','7 dias seguidos visitando',()=>seqVisita()>=7],
+ ['seq30','🗓️','Mês inteiro','30 dias seguidos visitando',()=>seqVisita()>=30],
+ ['ouv7','🎶','Ouvido fiel','7 dias seguidos ouvindo 5 min ou mais',()=>seqOuvir()>=7],
+ ['curte5','❤️','Coração aberto','Curtiu 5 músicas',()=>S.curt.length>=5],
+ ['curte20','💘','Colecionador','Curtiu 20 músicas',()=>S.curt.length>=20],
+ ['voto','🗳️','Eleitor','Votou na música da semana',()=>Object.keys(S.votos).length>=1],
+ ['voto4','🏛️','Júri oficial','Votou em 4 semanas diferentes',()=>Object.keys(S.votos).length>=4],
+ ['recado','🎙️','No ar','Mandou um recado para a Landa',()=>S.msgs>=1],
+ ['historia','📖','Contador de histórias','Mandou uma história',()=>S.hist>=1],
+ ['baixou','⬇️','Na playlist','Baixou uma música',()=>S.baix.length>=1],
+ ['explorador','🧭','Explorador','Ouviu a prévia de 10 músicas',()=>S.prev>=10],
+ ['perfil','😎','Com estilo','Escolheu apelido e avatar',()=>S.nome&&S.av!=='🎧']
+];
+function checar(){let novo=false;for(const[b,e,t,,f]of BAD){if(!S.badges[b]&&f()){S.badges[b]=hoje();S.pts+=50;novo=true;setTimeout(()=>toast(e+' Conquista: '+t+' · +50'),900)}}if(novo)salvar()}
+
+/* missões do dia */
+const MISS=[['ouvir','Ouvir 5 minutos ao vivo',15,()=>dia().m>=5],['curtir','Curtir uma música',5,()=>S.miss[hoje()+'c']],['prever','Ouvir a prévia de uma música',5,()=>S.miss[hoje()+'p']],['recado','Mandar um recado ou votar',10,()=>S.miss[hoje()+'r']]];
+function missoes(){$('#missoes').innerHTML=MISS.map(([k,t,p,f])=>{const ok=f();if(ok&&!S.miss[hoje()+'ok'+k]){S.miss[hoje()+'ok'+k]=1;S.pts+=p;dia().a+=p;salvar();toast('✅ Missão: '+t+' · +'+p)}return`<div class="mis ${ok?'ok':''}"><span class="ck">${ok?'✓':''}</span><span>${t}</span><span class="xp">+${p}</span></div>`}).join('')}
+
+/* ---------- player ---------- */
+const live=new Audio();live.preload='none';
+const prev=new Audio();prev.preload='none';
+let liveOn=false,curPrev=null;
+function capaDe(t){const m=MUS.find(x=>x.t.toLowerCase()===String(t||'').toLowerCase());return m?'capas/'+m.id+'.jpg':null}
+function setLiveUI(){document.body.classList.toggle('playing',liveOn);$('#liveIcon').innerHTML=liveOn?PAUSE:PLAY;$('#heroPlay').textContent=liveOn?'❚❚ Pausar':'▶ Ouvir ao vivo'}
+function tocarLive(){if(liveOn){live.pause();live.src='';liveOn=false;setLiveUI();return}
+ pararPrev();live.src=STREAM+'?t='+Date.now();live.volume=+$('#vol').value;live.play().then(()=>{liveOn=true;setLiveUI();if(!S.miss['firstlive']){S.miss['firstlive']=1}}).catch(()=>toast('Não deu para tocar agora. Tenta de novo em instantes.'))}
+$('#livePlay').onclick=tocarLive;$('#heroPlay').onclick=tocarLive;
+$('#vol').oninput=e=>{live.volume=+e.target.value;prev.volume=+e.target.value};
+let acc=0;setInterval(()=>{if(liveOn&&!live.paused){acc+=10;if(acc>=60){acc=0;S.min++;dia().m++;S.pts+=1;dia().a+=1;salvar();$('#ptsTop').textContent=S.pts;checar();missoes();if($('[data-p=perfil]').classList.contains('on'))render()}}},10000);
+live.onerror=()=>{if(liveOn){liveOn=false;setLiveUI()}};
+
+async function info(){try{const r=await fetch(INFO,{cache:'no-store'});const j=await r.json();const d=(j.data||[])[0]||{};const tr=d.track||{};
+ const t=tr.title||'Rádio LGF',a=tr.artist||'Landa';const isMus=!!capaDe(t);
+ $('#npTitle').textContent=t;$('#npArtist').textContent=isMus?a+' · ao vivo':'Rádio LGF · ao vivo';
+ $('#npCover').style.backgroundImage='url('+(capaDe(t)||'capas/'+(MUS[0]||{}).id+'.jpg')+')';
+ if(isMus){const h=JSON.parse(sessionStorage.getItem('rh')||'[]');if(h[0]!==t){h.unshift(t);sessionStorage.setItem('rh',JSON.stringify(h.slice(0,4)))}
+  $('#recent').innerHTML='<small class="muted" style="font-weight:800">TOCOU POR AQUI</small>'+h.slice(1,4).map(x=>`<div><img src="${capaDe(x)}" alt=""><span>${esc(x)}<br><small>Landa</small></span></div>`).join('')}
+}catch(e){$('#npArtist').textContent='Ao vivo 24h';if(MUS[0])$('#npCover').style.backgroundImage='url(capas/'+MUS[0].id+'.jpg)'}}
+
+/* prévias */
+function pararPrev(){prev.pause();curPrev=null;$('#mini').classList.remove('on');$$('.song.cur').forEach(e=>e.classList.remove('cur'));$$('.song .im button').forEach(b=>b.innerHTML='<svg viewBox="0 0 24 24">'+PLAY+'</svg>')}
+function tocarPrev(id){if(curPrev===id){if(prev.paused){prev.play()}else{prev.pause()}return}
+ if(liveOn){live.pause();live.src='';liveOn=false;setLiveUI()}
+ const m=MUS.find(x=>x.id===id);curPrev=id;prev.src='musicas/'+id+'.mp3';prev.volume=+$('#vol').value;prev.play();
+ $('#mini').classList.add('on');$('#miniImg').src='capas/'+id+'.jpg';$('#miniT').textContent=m.t;$('#miniS').textContent='Landa · prévia';
+ $$('.song').forEach(e=>e.classList.toggle('cur',e.dataset.id===id));
+ if(!S.miss['pv'+id]){S.miss['pv'+id]=1;S.prev++;}
+ if(!S.miss[hoje()+'p']){S.miss[hoje()+'p']=1;ganhar(2,'ouviu uma prévia')}else{salvar();checar()}
+ missoes()}
+prev.onplay=()=>{$('#miniIcon').innerHTML=PAUSE;$$('.song').forEach(e=>{if(e.dataset.id===curPrev)e.querySelector('.im button').innerHTML='<svg viewBox="0 0 24 24">'+PAUSE+'</svg>'})};
+prev.onpause=()=>{$('#miniIcon').innerHTML=PLAY;$$('.song .im button').forEach(b=>b.innerHTML='<svg viewBox="0 0 24 24">'+PLAY+'</svg>')};
+prev.ontimeupdate=()=>{$('#miniBar').style.width=(prev.currentTime/(prev.duration||1)*100)+'%'};
+prev.onended=()=>{const i=MUS.findIndex(x=>x.id===curPrev);const n=MUS[(i+1)%MUS.length];if(n)tocarPrev(n.id)};
+$('#miniPb').onclick=()=>{if(curPrev)tocarPrev(curPrev)};
+
+/* ---------- músicas ---------- */
+let filtro='todas';
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function lista(){const q=($('#busca').value||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');let l=MUS.filter(m=>m.t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));
+ if(filtro==='curtidas')l=l.filter(m=>S.curt.includes(m.id));if(filtro==='sorte')l=[...l].sort(()=>Math.random()-.5);
+ const sem=semana(),votou=S.votos[sem];
+ $('#songs').innerHTML=l.length?l.map(m=>`<div class="song ${curPrev===m.id?'cur':''}" data-id="${m.id}"><div class="im" style="background-image:url(capas/${m.id}.jpg)"><button aria-label="Ouvir ${esc(m.t)}" data-play="${m.id}"><svg viewBox="0 0 24 24">${curPrev===m.id&&!prev.paused?PAUSE:PLAY}</svg></button></div>
+ <div class="bd"><b>${esc(m.t)}</b><small>Landa · ${mmss(m.d)}</small><div class="acts">
+ <button data-like="${m.id}" class="${S.curt.includes(m.id)?'liked':''}" aria-label="Curtir">${S.curt.includes(m.id)?'❤':'♡'}</button>
+ <button data-vote="${m.id}" class="${votou===m.id?'voted':''}" ${votou&&votou!==m.id?'disabled style="opacity:.4"':''} aria-label="Votar">🗳️ ${votou===m.id?'Votou':'Votar'}</button>
+ <a href="musicas/${m.id}.mp3" download="${esc(m.t)} - Landa (Rádio LGF).mp3" data-dl="${m.id}" aria-label="Baixar">⬇</a></div></div></div>`).join(''):'<p class="muted">Nenhuma música por aqui ainda.</p>'}
+$('#songs').addEventListener('click',e=>{const p=e.target.closest('[data-play]'),l=e.target.closest('[data-like]'),v=e.target.closest('[data-vote]'),d=e.target.closest('[data-dl]');
+ if(p)tocarPrev(p.dataset.play);
+ if(l){const id=l.dataset.like,i=S.curt.indexOf(id);if(i<0){S.curt.push(id);if(!S.miss[hoje()+'c']){S.miss[hoje()+'c']=1;ganhar(3,'curtiu uma música')}else{salvar();checar()}}else{S.curt.splice(i,1);salvar()}missoes();lista()}
+ if(v&&!v.disabled)votar(v.dataset.vote);
+ if(d&&!S.baix.includes(d.dataset.dl)){S.baix.push(d.dataset.dl);ganhar(2,'baixou uma música')}});
+$('#busca').oninput=lista;
+$$('.chip').forEach(c=>c.onclick=()=>{$$('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');filtro=c.dataset.f;lista()});
+
+/* ---------- Tally (recado, história, voto, loja) ---------- */
+let pend=null;
+function abrir(tipo,extra){const id=FORMS[tipo];pend={tipo,extra};const op={layout:'modal',width:560,autoClose:2500,hiddenFields:Object.assign({uid:S.uid},extra||{}),onSubmit:()=>enviado()};
+ if(window.Tally&&Tally.openPopup)Tally.openPopup(id,op);else{const u=new URL('https://tally.so/r/'+id);for(const[k,v]of Object.entries(op.hiddenFields))u.searchParams.set(k,v);window.open(u,'_blank')}}
+function enviado(){if(!pend)return;const{tipo,extra}=pend;pend=null;
+ if(tipo==='recado'){S.msgs++;S.miss[hoje()+'r']=1;ganhar(10,'recado enviado')}
+ if(tipo==='historia'){S.hist++;S.miss[hoje()+'r']=1;ganhar(25,'história enviada')}
+ if(tipo==='voto'){S.votos[extra.semana]=extra.musica_id;S.miss[hoje()+'r']=1;ganhar(5,'voto registrado');lista();votoInfo()}
+ if(tipo==='loja')toast('📬 Combinado! A gente avisa quando a loja abrir.');
+ missoes()}
+function votar(id){const m=MUS.find(x=>x.id===id);abrir('voto',{musica:m.t,musica_id:id,semana:semana()})}
+$$('[data-form]').forEach(b=>b.onclick=()=>abrir(b.dataset.form));
+function votoInfo(){const v=S.votos[semana()];const m=v&&MUS.find(x=>x.id===v);$('#votoInfo').textContent=m?'Seu voto desta semana: '+m.t:'Você ainda não votou esta semana.'}
+
+/* ---------- desafios ---------- */
+function desafios(){const D=[['🔥','3 dias seguidos','Visite a rádio 3 dias seguidos.',seqVisita(),3],['🎶','Semana no ouvido','Ouça 5 minutos ou mais por 7 dias seguidos.',seqOuvir(),7],['⏱️','Uma hora de som','Some 60 minutos ouvindo ao vivo.',S.min,60],['🧭','Explorador','Ouça a prévia de 10 músicas diferentes.',S.prev,10]];
+ $('#desafios').innerHTML=D.map(([e,t,d,v,m])=>`<div class="card"><div style="display:flex;gap:12px;align-items:center"><span style="font-size:30px">${e}</span><div><h3>${t}</h3><small class="muted">${d}</small></div></div><div class="prog"><i style="width:${Math.min(100,v/m*100)}%"></i></div><small class="muted">${Math.min(v,m)} de ${m}</small></div>`).join('')}
+
+/* ---------- perfil ---------- */
+const AVS=['🎧','🎮','🎸','🥁','🎤','🦊','🐺','🦁','🐯','🚀','⚽','👾'];
+function render(){$('#ptsTop').textContent=S.pts;const i=nivel(),[a,n]=NIV[i],nx=NIV[i+1];
+ $('#meAv').textContent=S.av;$('#lvName').textContent='Nível '+(i+1)+' · '+n;$('#lvPts').textContent=S.pts+' pts';
+ $('#lvBar').style.width=(nx?((S.pts-a)/(nx[0]-a)*100):100)+'%';$('#lvNext').textContent=nx?'Faltam '+(nx[0]-S.pts)+' pts para '+nx[1]:'Topo da rádio!';
+ $('#avs').innerHTML=AVS.map(e=>`<button class="${S.av===e?'on':''}" data-av="${e}">${e}</button>`).join('');
+ const dv=Object.keys(S.dias).length;
+ $('#stats').innerHTML=[['hot',seqVisita(),'dias seguidos visitando'],['hot',seqOuvir(),'dias seguidos ouvindo'],['',S.min,'minutos ao vivo'],['',dv,'dias na rádio'],['',S.curt.length,'músicas curtidas'],['',S.msgs+S.hist,'recados e histórias'],['',Object.keys(S.votos).length,'votos'],['',Object.keys(S.badges).length+'/'+BAD.length,'conquistas']].map(([c,v,t])=>`<div class="st ${c}"><b>${v}</b><small>${t}</small></div>`).join('');
+ let h='';const d=new Date();d.setDate(d.getDate()-7*12+1-(d.getDay()));for(let k=0;k<7*13;k++){const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const x=S.dias[key];const lv=!x?0:x.m>=30||x.a>=30?3:x.m>=5||x.a>=10?2:1;h+=`<i class="${lv?'l'+lv:''}" title="${key}"></i>`;d.setDate(d.getDate()+1)}$('#heat').innerHTML=h;
+ $('#badges').innerHTML=BAD.map(([b,e,t,dsc])=>`<div class="bdg ${S.badges[b]?'ok':''}"><div class="e">${e}</div><b>${t}</b><small>${dsc}</small></div>`).join('')}
+$('#avs').onclick=e=>{const b=e.target.closest('[data-av]');if(b){S.av=b.dataset.av;salvar();checar();render()}};
+$('#meNome').value=S.nome;$('#meNome').onchange=e=>{S.nome=e.target.value.trim();salvar();checar();render()};
+$('#zerar').onclick=()=>{if(confirm('Apagar seu perfil, pontos e conquistas deste aparelho?')){try{localStorage.removeItem(KEY)}catch(e){}S=novo();dia();salvar();$('#meNome').value='';render();missoes();lista();toast('Dados apagados deste aparelho.')}};
+
+/* ---------- abas ---------- */
+function aba(){const t=(location.hash||'#aovivo').slice(1);const ok=$$('.panel').some(p=>p.dataset.p===t)?t:'aovivo';
+ $$('.panel').forEach(p=>p.classList.toggle('on',p.dataset.p===ok));$$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===ok));
+ if(ok==='perfil')render();if(ok==='comunidade'){desafios();votoInfo()}window.scrollTo(0,0)}
+addEventListener('hashchange',aba);
+
+/* ---------- início ---------- */
+fetch('musicas.json').then(r=>r.json()).then(l=>{MUS=l.map((m,i)=>Object.assign(m,{n:i}));lista();$('#npCover').style.backgroundImage='url(capas/'+MUS[Math.floor(Math.random()*MUS.length)].id+'.jpg)';info();setInterval(info,20000)}).catch(()=>{});
+const primeiraHoje=!S.miss[hoje()+'visit'];if(primeiraHoje){S.miss[hoje()+'visit']=1;S.pts+=2;dia().a+=2;salvar();setTimeout(()=>toast('👋 Bom te ver! +2 pela visita de hoje · sequência: '+seqVisita()+' dia(s)'),800)}
+checar();missoes();aba();$('#ptsTop').textContent=S.pts;
+</script>
+</body>
+</html>
