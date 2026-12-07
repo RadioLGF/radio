@@ -171,6 +171,26 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0;color:var
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .muted{color:var(--mut)}
 .note{font-size:13px;color:var(--mut);margin-top:10px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:16px}
+.prd{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.prd .vis{position:relative;height:190px;display:grid;place-items:center;background:radial-gradient(circle at 50% 70%,#24305f,#121933)}
+.prd .tag{position:absolute;z-index:2;top:12px;left:12px;background:var(--bl);color:#fff;font-weight:900;font-size:11px;letter-spacing:1.5px;padding:4px 9px;border-radius:99px}
+.prd .bd{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.prd .bd b{font-weight:900;font-size:17px;line-height:1.2}
+.prd .bd p{color:var(--mut);font-size:14px}
+.prd .bd .btn{margin-top:auto;padding:10px 14px;font-size:14px}
+.bag{width:104px;height:150px;border-radius:10px 10px 14px 14px;background:linear-gradient(160deg,#2A1A10,#120B07);position:relative;box-shadow:0 18px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;padding-top:16px}
+.bag:before{content:'';position:absolute;top:-8px;left:8px;right:8px;height:16px;background:#3a2516;border-radius:4px}
+.bag img{width:76px;height:76px;border-radius:6px}
+.bag small{color:#FFB27A;font-weight:900;font-size:9px;letter-spacing:1.5px;margin-top:8px}
+.bag i{position:absolute;bottom:10px;right:10px;width:18px;height:18px;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 4px),#000;border-radius:2px}
+.mug{width:110px;height:100px;border-radius:0 0 22px 22px;background:#F4F6FF;position:relative;box-shadow:0 18px 30px rgba(0,0,0,.45);display:grid;place-items:center}
+.mug:after{content:'';position:absolute;right:-30px;top:18px;width:30px;height:50px;border:9px solid #F4F6FF;border-left:0;border-radius:0 26px 26px 0}
+.tee{width:150px;height:140px;background:#0F1226;clip-path:polygon(25% 0,40% 6%,60% 6%,75% 0,100% 18%,88% 38%,80% 32%,80% 100%,20% 100%,20% 32%,12% 38%,0 18%);display:grid;place-items:center}
+.tee img{width:62px;height:62px;border-radius:6px;margin-top:14px}
+.post{width:120px;height:160px;background:#fff;padding:8px;box-shadow:0 18px 30px rgba(0,0,0,.45);transform:rotate(-3deg)}
+.post img{width:100%;height:100%;object-fit:cover}
+
 @media(max-width:760px){.songs{grid-template-columns:repeat(2,1fr);gap:10px}.live .deck{order:-1}.song .im button{width:40px;height:40px}.acts button,.acts a{font-size:12px}}
 </style>
 </head>
@@ -298,15 +318,10 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0;color:var
   </div>
  </div>
  <div class="sec">
-  <h2>Loja LGF</h2>
-  <p class="sub">Camisetas e produtos da LGF estão chegando. Deixa seu tamanho que a gente avisa quando abrir.</p>
-  <div class="prod">
-   <div class="card soon"><div class="e">👕</div><b>Camiseta LGF</b></div>
-   <div class="card soon"><div class="e">🧥</div><b>Moletom</b></div>
-   <div class="card soon"><div class="e">🧢</div><b>Boné</b></div>
-   <div class="card soon"><div class="e">☕</div><b>Caneca</b></div>
-  </div>
-  <button class="btn" data-form="loja" style="margin-top:16px">Avise-me quando abrir</button>
+  <h2>Loja da Rádio</h2>
+  <p class="sub">Produtos que tocam junto com a rádio. O carro-chefe é o <b>Café da Rádio</b>: cada blend leva o nome de uma música da Landa e o pacote tem um QR code que toca a música enquanto o café passa.</p>
+  <div class="shop" id="shop"></div>
+  <p class="note">Tudo em preparação. Clique em “Avise-me” no que você quer e a gente te conta primeiro quando abrir. Os produtos da LGF Games terão loja própria.</p>
  </div>
 </section>
 </main>
@@ -323,7 +338,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0;color:var
 <script>
 const STREAM='https://usa3.fastcast4u.com/proxy/radiolgf/stream';
 const INFO='https://usa3.fastcast4u.com:2199/rpc/radiolgf/streaminfo.get';
-const FORMS={recado:'PR6zK1',historia:'EqXx9l',loja:'rD6o7o',voto:'1Wl98g'};
+const FORMS={recado:'PR6zK1',historia:'EqXx9l',loja:'rD6o7o',voto:'1Wl98g',lojaradio:'layrBk'};
 const PLAY='<path d="M8 5v14l11-7z"/>',PAUSE='<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -441,7 +456,7 @@ function enviado(){if(!pend)return;const{tipo,extra}=pend;pend=null;
  if(tipo==='recado'){S.msgs++;S.miss[hoje()+'r']=1;ganhar(10,'recado enviado')}
  if(tipo==='historia'){S.hist++;S.miss[hoje()+'r']=1;ganhar(25,'história enviada')}
  if(tipo==='voto'){S.votos[extra.semana]=extra.musica_id;S.miss[hoje()+'r']=1;ganhar(5,'voto registrado');lista();votoInfo()}
- if(tipo==='loja')toast('📬 Combinado! A gente avisa quando a loja abrir.');
+ if(tipo==='loja'||tipo==='lojaradio')toast('📬 Combinado! A gente avisa quando a loja abrir.');
  missoes()}
 function votar(id){const m=MUS.find(x=>x.id===id);if(NET.ok&&NET.votar){NET.votar(id).then(()=>{S.votos[semana()]=id;S.miss[hoje()+'r']=1;ganhar(5,'voto em '+m.t);lista();votoInfo()}).catch(()=>toast('Seu voto desta semana já foi registrado.'))}else abrir('voto',{musica:m.t,musica_id:id,semana:semana()})}
 $$('[data-form]').forEach(b=>b.onclick=()=>abrir(b.dataset.form));
@@ -464,6 +479,22 @@ function render(){$('#ptsTop').textContent=S.pts;const i=nivel(),[a,n]=NIV[i],nx
 $('#avs').onclick=e=>{const b=e.target.closest('[data-av]');if(b){S.av=b.dataset.av;salvar();checar();render()}};
 $('#meNome').value=S.nome;$('#meNome').onchange=e=>{S.nome=e.target.value.trim();salvar();checar();render()};
 $('#zerar').onclick=()=>{if(confirm('Apagar seu perfil, pontos e conquistas deste aparelho?')){try{localStorage.removeItem(KEY)}catch(e){}S=novo();dia();salvar();$('#meNome').value='';render();missoes();lista();toast('Dados apagados deste aparelho.')}};
+
+
+/* ---------- loja da rádio ---------- */
+const LOJA=[
+ {id:'cafe-domingo',tag:'CAFÉ',vis:'bag',m:'domingo-de-manha',t:'Café Domingo de Manhã',d:'Torra média, docinho e redondo. Pra passar no coador e ouvir a música que dá nome ao pacote.'},
+ {id:'cafe-estrada',tag:'CAFÉ',vis:'bag',m:'estrada-de-chao',t:'Café Estrada de Chão',d:'Torra escura, encorpado, cara de café de fazenda. Combina com viola e fim de tarde.'},
+ {id:'cafe-serra',tag:'CAFÉ ESPECIAL',vis:'bag',m:'serra-azul',t:'Café Serra Azul',d:'Café especial de torra clara, com notas frutadas. Pra quem gosta de descobrir sabores.'},
+ {id:'kit-cafe',tag:'KIT',vis:'mug',m:'radio-do-carro',t:'Kit Café com a Rádio',d:'Um café, a caneca da rádio e um cartão com o QR da playlist. Presente pronto.'},
+ {id:'caneca',tag:'CANECA',vis:'mug',m:'sunday-sun',t:'Caneca “Tocando agora”',d:'Caneca ou copo térmico com a arte da sua música favorita.'},
+ {id:'camiseta',tag:'CAMISETA',vis:'tee',m:'asfalto-quente',t:'Camiseta de música',d:'A capa ou um verso da sua música favorita da Landa, impresso sob encomenda.'},
+ {id:'poster',tag:'PÔSTER',vis:'post',m:'azul-profundo',t:'Pôster da capa',d:'As capas das músicas em pôster A3, pra parede do quarto ou do estúdio.'},
+ {id:'encomenda',tag:'PRESENTE',vis:'post',m:'carta-sem-remetente',t:'Música sob encomenda',d:'Você conta a história, a Landa transforma em música (criada com IA) e você dá de presente.'}];
+function loja(){const el=$('#shop');if(!el)return;el.innerHTML=LOJA.map(p=>{const img=`<img src="capas/${p.m}.jpg" alt="">`;const v=p.vis==='bag'?`<div class="bag">${img}<small>RÁDIO LGF</small><i></i></div>`:p.vis==='mug'?`<div class="mug"><img src="capas/${p.m}.jpg" alt="" style="width:64px;height:64px;border-radius:6px"></div>`:p.vis==='tee'?`<div class="tee">${img}</div>`:`<div class="post">${img}</div>`;
+ return`<div class="prd"><div class="vis"><span class="tag">${p.tag}</span>${v}</div><div class="bd"><b>${esc(p.t)}</b><p>${esc(p.d)}</p><button class="btn" data-avise="${p.id}">Avise-me</button></div></div>`}).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-avise]');if(b){const p=LOJA.find(x=>x.id===b.dataset.avise);abrir('lojaradio',{produto:p.t})}});
+loja();
 
 /* ---------- abas ---------- */
 function aba(){const t=(location.hash||'#aovivo').slice(1);const ok=$$('.panel').some(p=>p.dataset.p===t)?t:'aovivo';
