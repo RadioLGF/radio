@@ -1,0 +1,19 @@
+name: Escolhida da semana
+on:
+  schedule:
+    - cron: "7 9 * * 5"   # sexta, 6h07 em Brasília
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  contar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/ganhadora.py
+      - run: |
+          git config user.name "RadioLGF"
+          git config user.email "RadioLGF@users.noreply.github.com"
+          git add ganhadora.json
+          git diff --cached --quiet || git commit -m "Escolhida da semana"
+          git push
