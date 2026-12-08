@@ -48,6 +48,8 @@ h3{font-weight:800;font-size:18px}
 .sec{margin-top:40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.ganha{display:flex;gap:18px;align-items:center;border:2px solid var(--or)}.ganha img{width:120px;height:120px;border-radius:16px;object-fit:cover;flex:none}.ganha[hidden]{display:none}
+@media(max-width:560px){.ganha{flex-direction:column;align-items:flex-start}.ganha img{width:100%;height:auto;aspect-ratio:1}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:900;padding:13px 20px;border-radius:14px;background:var(--or);color:#fff;text-decoration:none;font-size:16px;transition:transform .15s}
 .btn:active{transform:scale(.97)}
 .btn.sec2{background:transparent;border:2px solid var(--line);color:var(--tx)}
@@ -237,6 +239,16 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0;color:var
   </div>
  </div>
 
+ <div class="card sec ganha" id="ganhadora" hidden>
+  <img id="ganhaCapa" alt="">
+  <div>
+   <span class="pill" style="background:var(--or);color:#fff">🏆 VOCÊ ESCOLHEU</span>
+   <h3 id="ganhaT" style="margin-top:10px"></h3>
+   <p class="muted" id="ganhaInfo"></p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="ganhaPlay">▶ Ouvir agora</button><a class="btn sec2" href="#musicas">Votar na próxima</a></div>
+  </div>
+ </div>
+
  <div class="sec grid2">
   <div class="card landa"><div class="ava">L</div><div><h3>Landa, a voz da rádio</h3><p class="muted">Compositora e apresentadora. Escuta as histórias que chegam e transforma em música.</p></div></div>
   <div class="card landa"><div class="ava bl">🏆</div><div><h3>Ouvir vale pontos</h3><p class="muted">Cada minuto ouvindo, cada voto e cada recado somam pontos, sequências e conquistas no seu perfil.</p></div></div>
@@ -264,7 +276,7 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0;color:var
  <div class="grid2 sec" style="margin-top:20px">
   <div class="card big"><div class="ic">🎙️</div><h3>Fala com a Landa</h3><p>Recado, pedido de música ou um alô pra alguém. Ela lê tudo e escolhe o que vai ao ar.</p><button class="btn" data-form="recado">Mandar recado</button></div>
   <div class="card big"><div class="ic">📖</div><h3>Sua história vira música</h3><p>Um amor, um amigo, um jogo inesquecível, uma saudade. As melhores histórias viram música da Landa.</p><button class="btn blue" data-form="historia">Contar minha história</button></div>
-  <div class="card big"><div class="ic">🗳️</div><h3>Música da semana</h3><p>Vote na sua favorita na aba Músicas. A mais votada ganha destaque na rádio e no Instagram.</p><a class="btn sec2" href="#musicas">Ir votar</a><small class="muted" id="votoInfo"></small></div>
+  <div class="card big"><div class="ic">🗳️</div><h3>Música da semana</h3><p>Vote na sua favorita na aba Músicas. A votação vai de sexta a quinta. A mais votada vira a escolhida da semana: toca mais vezes na rádio, entra com a vinheta "Você escolheu" e ganha post no Instagram.</p><a class="btn sec2" href="#musicas">Ir votar</a><small class="muted" id="votoInfo"></small></div>
  </div>
  <div class="sec grid2">
   <div class="card"><h3>🗳️ Música da semana · parcial</h3><p class="muted" style="font-size:14px">Votos de quem está no site, atualizando ao vivo.</p><div class="rank" id="rankMus" style="margin-top:12px"><small class="muted">Carregando…</small></div></div>
@@ -343,7 +355,9 @@ const PLAY='<path d="M8 5v14l11-7z"/>',PAUSE='<path d="M6 5h4v14H6zM14 5h4v14h-4
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const semana=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return d.getFullYear()+'-S'+String(1+Math.round(((d-w1)/864e5-3+(w1.getDay()+6)%7)/7)).padStart(2,'0')};
+/* ciclo de votação: de sexta a quinta; a chave é a data da sexta que abre o ciclo */
+const sextaDe=(off=0)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+2)%7)+off*7);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const semana=()=>sextaDe(0),semanaAnterior=()=>sextaDe(-1);
 let MUS=[];
 
 /* ---------- estado (fica só neste aparelho) ---------- */
@@ -505,7 +519,8 @@ addEventListener('hashchange',aba);
 /* ---------- início ---------- */
 fetch('musicas.json').then(r=>r.json()).then(l=>{MUS=l.map((m,i)=>Object.assign(m,{n:i}));lista();$('#npCover').style.backgroundImage='url(capas/'+MUS[Math.floor(Math.random()*MUS.length)].id+'.jpg)';info();setInterval(info,20000)}).catch(()=>{});
 const primeiraHoje=!S.miss[hoje()+'visit'];if(primeiraHoje){S.miss[hoje()+'visit']=1;S.pts+=2;dia().a+=2;salvar();setTimeout(()=>toast('👋 Bom te ver! +2 pela visita de hoje · sequência: '+seqVisita()+' dia(s)'),800)}
-window.APP={S:()=>S,lista,semana,hoje,esc,capaDe:t=>capaDe(t),seqVisita,seqOuvir,BADN:()=>Object.keys(S.badges).length,MUS:()=>MUS};
+$('#ganhaPlay').addEventListener('click',()=>{const id=$('#ganhadora').dataset.id;if(id)tocarPrev(id)});
+window.APP={S:()=>S,lista,semana,semanaAnterior,hoje,esc,capaDe:t=>capaDe(t),seqVisita,seqOuvir,BADN:()=>Object.keys(S.badges).length,MUS:()=>MUS};
 checar();missoes();aba();$('#ptsTop').textContent=S.pts;
 </script>
 <script type="module">
@@ -542,6 +557,8 @@ try{
   /* votos da semana */
   const sem=A.semana();
   NET.votar=m=>F.set(R('votos/'+sem+'/'+uid),m);
+  /* escolhida da semana: a mais votada do ciclo anterior (sexta a quinta) */
+  F.get(R('votos/'+A.semanaAnterior())).then(s=>{const v=s.val()||{},c={};for(const k in v)c[v[k]]=(c[v[k]]||0)+1;const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(!top)return;const x=A.MUS().find(y=>y.id===top[0]);if(!x)return;const box=document.getElementById('ganhadora');box.dataset.id=x.id;document.getElementById('ganhaCapa').src='capas/'+x.id+'.jpg';document.getElementById('ganhaT').textContent=x.t;document.getElementById('ganhaInfo').textContent='A música mais votada pelos ouvintes nesta semana, com '+top[1]+(top[1]===1?' voto':' votos')+'. Ela toca mais vezes na rádio até quinta.';box.hidden=false}).catch(()=>{});
   F.onValue(R('votos/'+sem),s=>{const v=s.val()||{},c={};for(const k in v)c[v[k]]=(c[v[k]]||0)+1;const MUS=A.MUS();const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,5);const el=document.getElementById('rankMus');if(!el)return;
    el.innerHTML=top.length?top.map(([m,n],i)=>{const x=MUS.find(y=>y.id===m);return x?`<div class="rk"><span class="n">${i+1}</span><img src="capas/${m}.jpg" alt=""><span>${esc(x.t)}</span><span class="v">${n} ${n===1?'voto':'votos'}</span></div>`:''}).join(''):'<small class="muted">Ninguém votou ainda nesta semana. Seja o primeiro na aba Músicas!</small>'});
   /* ranking dos ouvintes */
