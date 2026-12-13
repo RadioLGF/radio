@@ -25,7 +25,7 @@ header{position:sticky;top:0;z-index:30;background:rgba(11,16,32,.92);backdrop-f
 .logo i{font-style:normal;background:var(--bl);color:#fff;font-weight:800;font-size:10px;letter-spacing:2.2px;padding:4px 8px 4px 13px;margin-left:-6px;border-radius:0 7px 7px 0}
 nav.tabs{display:flex;gap:4px;margin-left:auto}
 nav.tabs a{color:var(--mut);text-decoration:none;font-weight:800;font-size:15px;padding:8px 14px;border-radius:12px;display:flex;align-items:center;gap:7px}
-nav.tabs a.on{color:#fff;background:var(--card)}
+nav.tabs a.on{color:var(--or);background:color-mix(in srgb,var(--or) 14%,transparent)}
 nav.tabs a svg{width:18px;height:18px}
 .pts{display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;background:var(--card);border:1px solid var(--line);padding:6px 12px;border-radius:99px;color:var(--bl2)}
 @media(max-width:760px){
@@ -52,7 +52,8 @@ h3{font-weight:800;font-size:18px}
 @media(max-width:560px){.ganha{flex-direction:column;align-items:flex-start}.ganha img{width:100%;height:auto;aspect-ratio:1}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:900;padding:13px 20px;border-radius:14px;background:var(--or);color:#1A0A00;text-decoration:none;font-size:16px;transition:transform .15s}
 .btn:active{transform:scale(.97)}
-.btn.sec2{background:transparent;border:2px solid var(--line);color:var(--tx)}
+.btn.sec2{background:transparent;border:2px solid var(--or);color:var(--tx)}
+.btn.sec2.neutro{border-color:var(--line);color:var(--mut)}
 .btn.blue{background:var(--bl);color:#fff}
 .pill{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:13px;padding:5px 11px;border-radius:99px;background:rgba(30,91,255,.18);color:#9DB8FF}
 .pill.onair{background:var(--or);color:#1A0A00;width:fit-content;align-self:flex-start}.pill.onair .dot{background:#1A0A00;box-shadow:none}
@@ -94,7 +95,7 @@ h3{font-weight:800;font-size:18px}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
 .tools input{flex:1;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--tx);font:inherit}
 .chip{padding:9px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14px}
-.chip.on{background:var(--tx);color:var(--bg)}
+.chip.on{background:var(--or);border-color:var(--or);color:#1A0A00}
 .songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 .song{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .song .im{position:relative;aspect-ratio:1;background:#222 center/cover}
@@ -104,10 +105,10 @@ h3{font-weight:800;font-size:18px}
 .song .bd b{font-weight:900;font-size:16px;line-height:1.2}
 .song .bd small{color:var(--mut)}
 .acts{display:flex;gap:6px;margin-top:auto}
-.acts button,.acts a{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:13px;padding:8px 4px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);color:var(--tx);text-decoration:none}
-.acts .liked{background:rgba(255,59,138,.16);border-color:#FF3B8A;color:#FF7AB0}
+.acts button,.acts a{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:13px;padding:8px 4px;border-radius:10px;background:var(--bg2);border:1px solid color-mix(in srgb,var(--or) 45%,var(--line));color:var(--tx);text-decoration:none}
+.acts .liked{background:rgba(255,107,26,.16);border-color:var(--or);color:#FFB27F}
 .acts [data-vote]:not(.voted):not(:disabled){background:var(--or);border-color:var(--or);color:#1A0A00}
-.acts .voted{background:rgba(30,91,255,.2);border-color:var(--bl);color:#9DB8FF}
+.acts .voted{background:rgba(255,107,26,.16);border-color:var(--or);color:#FFB27F}
 .song.cur{outline:3px solid var(--bl)}
 /* mini player */
 .mini{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(18,25,51,.97);border-top:1px solid var(--line);display:none}
@@ -138,7 +139,7 @@ h3{font-weight:800;font-size:18px}
 .me input{background:var(--bg2);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:9px 12px;font:inherit;font-weight:800;text-align:center;width:100%;margin-top:6px}
 .avs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
 .avs button{width:40px;height:40px;border-radius:12px;background:var(--bg2);font-size:22px;border:1px solid var(--line)}
-.avs button.on{border-color:var(--bl)}
+.avs button.on{border-color:var(--or)}
 .lvl{margin-top:16px;text-align:left}
 .lvl .row{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
 .prog{height:12px;border-radius:99px;background:var(--bg2);overflow:hidden;margin-top:6px;border:1px solid var(--line)}
@@ -163,6 +164,7 @@ h3{font-weight:800;font-size:18px}
 .team p{color:var(--mut);font-size:14px}
 .links{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .lk{display:flex;align-items:center;gap:12px;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--tx);font-weight:800}
+.lk:hover,.lk:focus-visible{border-color:var(--or)}
 .lk small{display:block;color:var(--mut);font-weight:700}
 .lk .e{font-size:26px}
 .soon{position:relative;overflow:hidden}
@@ -261,7 +263,7 @@ if(h===d){a.remove()}else{setTimeout(()=>{a.classList.add('sai');setTimeout(()=>
    <p class="sub" style="margin-top:14px">A Rádio LGF toca 24 horas músicas originais da Landa, cada uma nascida de uma história real. Dá o play, curte, vota e manda a sua história.</p>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px">
     <button class="btn" id="heroPlay">▶ Ouvir ao vivo</button>
-    <a class="btn sec2" href="#comunidade">Mandar minha história</a>
+    <a class="btn" href="#comunidade">Mandar minha história</a>
    </div>
    <div class="card sec" style="margin-top:28px">
     <h3>Missões de hoje</h3>
@@ -287,7 +289,7 @@ if(h===d){a.remove()}else{setTimeout(()=>{a.classList.add('sai');setTimeout(()=>
    <span class="pill" style="background:var(--bl);color:#fff">🏆 VOCÊ ESCOLHEU</span>
    <h3 id="ganhaT" style="margin-top:10px"></h3>
    <p class="muted" id="ganhaInfo"></p>
-   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="ganhaPlay">▶ Ouvir agora</button><a class="btn sec2" href="#musicas">Votar na próxima</a></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="ganhaPlay">▶ Ouvir agora</button><a class="btn" href="#musicas">Votar na próxima</a></div>
   </div>
  </div>
 
@@ -317,8 +319,8 @@ if(h===d){a.remove()}else{setTimeout(()=>{a.classList.add('sai');setTimeout(()=>
  <p class="sub">A rádio é feita com quem escuta. Manda recado, conta sua história, vota e entra nos desafios.</p>
  <div class="grid2 sec" style="margin-top:20px">
   <div class="card big"><div class="ic">🎙️</div><h3>Fala com a Landa</h3><p>Recado, pedido de música ou um alô pra alguém. Ela lê tudo e escolhe o que vai ao ar.</p><button class="btn" data-form="recado">Mandar recado</button></div>
-  <div class="card big"><div class="ic">📖</div><h3>Sua história vira música</h3><p>Um amor, um amigo, um jogo inesquecível, uma saudade. As melhores histórias viram música da Landa.</p><button class="btn blue" data-form="historia">Contar minha história</button></div>
-  <div class="card big"><div class="ic">🗳️</div><h3>Música da semana</h3><p>Vote na sua favorita na aba Músicas. A votação vai de sexta a quinta. A mais votada vira a escolhida da semana: toca mais vezes na rádio, entra com a vinheta "Você escolheu" e ganha post no Instagram.</p><a class="btn sec2" href="#musicas">Ir votar</a><small class="muted" id="votoInfo"></small></div>
+  <div class="card big"><div class="ic">📖</div><h3>Sua história vira música</h3><p>Um amor, um amigo, um jogo inesquecível, uma saudade. As melhores histórias viram música da Landa.</p><button class="btn" data-form="historia">Contar minha história</button></div>
+  <div class="card big"><div class="ic">🗳️</div><h3>Música da semana</h3><p>Vote na sua favorita na aba Músicas. A votação vai de sexta a quinta. A mais votada vira a escolhida da semana: toca mais vezes na rádio, entra com a vinheta "Você escolheu" e ganha post no Instagram.</p><a class="btn" href="#musicas">Ir votar</a><small class="muted" id="votoInfo"></small></div>
  </div>
  <div class="sec grid2">
   <div class="card"><h3>🗳️ Música da semana · parcial</h3><p class="muted" style="font-size:14px">Votos de quem está no site, atualizando ao vivo.</p><div class="rank" id="rankMus" style="margin-top:12px"><small class="muted">Carregando…</small></div></div>
@@ -348,7 +350,7 @@ if(h===d){a.remove()}else{setTimeout(()=>{a.classList.add('sai');setTimeout(()=>
  <div class="sec"><h2>Conquistas</h2><div class="badges" id="badges" style="margin-top:14px"></div></div>
  <div class="card sec"><h3>Seus dados</h3><p class="muted" style="font-size:14px">Seu perfil fica salvo neste aparelho, sem cadastro. Para o ranking, a rádio guarda só seu apelido, avatar e números (pontos, minutos, curtidas) ligados a um código anônimo. Não guardamos nome completo, e-mail nem telefone. Recados e histórias que você envia ficam com a rádio só para responder e escolher o que vai ao ar.</p>
  <label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:700;cursor:pointer"><input type="checkbox" id="noRank" style="width:20px;height:20px;accent-color:var(--bl)"> Aparecer no ranking público com meu apelido</label>
- <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn sec2" id="baixar">Baixar meus dados</button><button class="btn sec2" id="zerar">Apagar meus dados</button><button class="btn sec2" data-form="dados">Pedidos e denúncias</button></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn sec2" id="baixar">Baixar meus dados</button><button class="btn sec2 neutro" id="zerar">Apagar meus dados</button><button class="btn sec2" data-form="dados">Pedidos e denúncias</button></div>
  <p class="muted" style="font-size:13px;margin-top:10px">Leia os <a href="privacidade.html">Termos de uso e a Política de privacidade</a>.</p></div>
 </section>
 
