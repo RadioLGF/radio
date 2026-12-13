@@ -230,6 +230,15 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0;color:var
 @keyframes vkDraw{to{stroke-dashoffset:0}}
 @keyframes vkUp{from{opacity:0;transform:translateY(14px)}}
 @media(prefers-reduced-motion:reduce){#abre *,#votoOk *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+@media(max-width:760px){
+ body:has(.panel[data-p=musicas].on) .tools{position:fixed;left:10px;right:10px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:39;background:rgba(18,25,51,.97);border:1px solid var(--line);border-radius:18px;padding:8px;margin:0;box-shadow:0 12px 30px -14px #000;flex-wrap:nowrap;overflow-x:auto}
+ body:has(.panel[data-p=musicas].on) .tools #busca{min-width:140px;flex:1}
+ body:has(.panel[data-p=musicas].on) .tools .chip{white-space:nowrap;flex:none}
+ body:has(.panel[data-p=musicas].on){padding-bottom:220px}
+ body:has(.panel[data-p=musicas].on):has(.mini.on) .tools{bottom:calc(150px + env(safe-area-inset-bottom))}
+}
+.vk-av{margin-top:4px;font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.vk-av button{min-height:40px;padding:8px 14px;border-radius:12px;border:2px solid var(--or)!important;width:auto!important;animation:none!important;font-size:14px!important}
 </style>
 </head>
 <body>
@@ -242,6 +251,7 @@ if(h===d){a.remove()}else{setTimeout(()=>{a.classList.add('sai');setTimeout(()=>
  <h2 id="vkT">Voto registrado!</h2>
  <div class="cd"><img id="vkCapa" alt=""><div><b id="vkMus"></b><small>O resultado sai na sexta</small></div></div>
  <button id="vkVolta">Voltar para a rádio</button>
+ <div class="vk-av" id="vkAv" hidden>Curtindo a rádio? <button id="vkAvB">Avaliar em 10 segundos</button></div>
 </div></div>
 <header><div class="wrap top">
  <a class="logo" href="#aovivo" aria-label="Rádio LGF"><b>LGF</b><i>RÁDIO</i></a>
@@ -399,7 +409,7 @@ if(h===d){a.remove()}else{setTimeout(()=>{a.classList.add('sai');setTimeout(()=>
 <script>
 const STREAM='https://usa3.fastcast4u.com/proxy/radiolgf/stream';
 const INFO='https://usa3.fastcast4u.com:2199/rpc/radiolgf/streaminfo.get';
-const FORMS={dados:'YjZk1q',recado:'PR6zK1',historia:'EqXx9l',loja:'rD6o7o',voto:'1Wl98g',lojaradio:'layrBk'};
+const FORMS={avalia:'NqAdKb',dados:'YjZk1q',recado:'PR6zK1',historia:'EqXx9l',loja:'rD6o7o',voto:'1Wl98g',lojaradio:'layrBk'};
 const PLAY='<path d="M8 5v14l11-7z"/>',PAUSE='<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -521,7 +531,7 @@ function enviado(){if(!pend)return;const{tipo,extra}=pend;pend=null;
  if(tipo==='voto'){S.votos[extra.semana]=extra.musica_id;S.miss[hoje()+'r']=1;ganhar(5,'voto registrado');lista();votoInfo();setTimeout(()=>votoOk(extra.musica_id),2600)}
  if(tipo==='loja'||tipo==='lojaradio')toast('📬 Combinado! A gente avisa quando a loja abrir.');
  missoes()}
-function votoOk(id){const m=MUS.find(x=>x.id===id);if(!m)return;const o=$('#votoOk');$('#vkMus').textContent=m.t;$('#vkCapa').src='capas/'+id+'.jpg';o.hidden=false;const bx=o.querySelector('.bx');const c=bx.innerHTML;bx.innerHTML='';void bx.offsetWidth;bx.innerHTML=c;$('#vkMus').textContent=m.t;$('#vkCapa').src='capas/'+id+'.jpg';$('#vkVolta').onclick=()=>{o.hidden=true;location.hash='aovivo'};$('#vkVolta').focus()}
+function votoOk(id){const m=MUS.find(x=>x.id===id);if(!m)return;const o=$('#votoOk');$('#vkMus').textContent=m.t;$('#vkCapa').src='capas/'+id+'.jpg';o.hidden=false;const bx=o.querySelector('.bx');const c=bx.innerHTML;bx.innerHTML='';void bx.offsetWidth;bx.innerHTML=c;$('#vkMus').textContent=m.t;$('#vkCapa').src='capas/'+id+'.jpg';$('#vkVolta').onclick=()=>{o.hidden=true;location.hash='aovivo'};let ult=0;try{ult=+localStorage.getItem('lgfAvaliou')||0}catch(e){}const av=$('#vkAv');av.hidden=Date.now()-ult<30*864e5;$('#vkAvB').onclick=()=>{try{localStorage.setItem('lgfAvaliou',Date.now())}catch(e){}o.hidden=true;abrir('avalia',{momento:'voto'})};$('#vkVolta').focus()}
 function votar(id){const m=MUS.find(x=>x.id===id);if(NET.ok&&NET.votar){NET.votar(id).then(()=>{S.votos[semana()]=id;S.miss[hoje()+'r']=1;ganhar(5,'voto em '+m.t);lista();votoInfo();votoOk(id)}).catch(()=>toast('Seu voto desta semana já foi registrado.'))}else abrir('voto',{musica:m.t,musica_id:id,semana:semana()})}
 $$('[data-form]').forEach(b=>b.onclick=()=>abrir(b.dataset.form));
 function votoInfo(){const v=S.votos[semana()];const m=v&&MUS.find(x=>x.id===v);$('#votoInfo').textContent=m?'Seu voto desta semana: '+m.t:'Você ainda não votou esta semana.'}
@@ -620,7 +630,14 @@ try{
  }
 }catch(e){console.warn('rede off',e)}
 </script>
-<script>window.UX_CFG={nav:'nav.tabs',ativo:a=>a.classList.contains('on'),header:'header',botoes:'.btn,.bigplay,.chip,.acts button,.acts a,.song .im button,.mini .pb,#votoOk button,.avs button',confirmar:'[data-like],[data-vote],.chip,.avs button',cascata:'.song,.card,.lk',mascara:'.song .im',icones:['#liveIcon','#miniIcon']}</script>
+<script>window.UX_CFG={nav:'nav.tabs',ativo:a=>a.classList.contains('on'),header:'header',botoes:'.btn,.bigplay,.chip,.acts button,.acts a,.song .im button,.mini .pb,#votoOk button,.avs button',confirmar:'[data-like],[data-vote],.chip,.avs button',cascata:'.song,.card,.lk',mascara:'.song .im',icones:['#liveIcon','#miniIcon'],
+ semDeslizar:'input,textarea,select,.mini,.vol',elastico:'main',
+ segurar:{sel:'.song',acoes:el=>{const id=el.dataset.id,t=(el.querySelector('.bd b')||{}).textContent||'Música',q=s=>el.querySelector(s),it=[];
+  if(q('[data-play]'))it.push(['▶ Ouvir a prévia',()=>q('[data-play]').click()]);
+  if(q('[data-like]'))it.push([q('[data-like]').classList.contains('liked')?'💔 Descurtir':'❤ Curtir',()=>q('[data-like]').click()]);
+  const v=q('[data-vote]');if(v&&!v.disabled&&!v.classList.contains('voted'))it.push(['🗳️ Votar nesta música',()=>v.click()]);
+  it.push(['↗ Compartilhar',()=>{const u=location.origin+location.pathname+'#musicas',tx='Escuta "'+t+'" na Rádio LGF';if(navigator.share)navigator.share({title:t,text:tx,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(tx+' '+u).then(()=>toast('Link copiado!')).catch(()=>{})}]);
+  return{titulo:t,itens:it}}}}</script>
 <script src="ux.js" defer></script>
 </body>
 </html>
