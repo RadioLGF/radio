@@ -336,7 +336,7 @@ if(h===d){a.remove()}else{setTimeout(()=>{a.classList.add('sai');setTimeout(()=>
  <div class="prof">
   <div class="card me">
    <div class="av" id="meAv">🎧</div>
-   <input id="meNome" maxlength="24" placeholder="Seu apelido" aria-label="Seu apelido">
+   <input id="meNome" maxlength="24" placeholder="Seu apelido" aria-label="Seu apelido"><small class="muted" style="display:block;font-size:12px;margin-top:4px">Aparece no ranking público. Não use seu nome completo.</small>
    <div class="avs" id="avs"></div>
    <div class="lvl"><div class="row"><span id="lvName">Nível 1</span><span id="lvPts">0 pts</span></div><div class="prog"><i id="lvBar"></i></div><small class="muted" id="lvNext"></small></div>
   </div>
@@ -346,7 +346,10 @@ if(h===d){a.remove()}else{setTimeout(()=>{a.classList.add('sai');setTimeout(()=>
   </div>
  </div>
  <div class="sec"><h2>Conquistas</h2><div class="badges" id="badges" style="margin-top:14px"></div></div>
- <div class="card sec"><h3>Seus dados</h3><p class="muted" style="font-size:14px">Seu perfil fica salvo neste aparelho, sem cadastro. Para o ranking, a rádio guarda só seu apelido, avatar e números (pontos, minutos, curtidas) ligados a um código anônimo. Não guardamos nome completo, e-mail nem telefone. Recados e histórias que você envia ficam com a rádio só para responder e escolher o que vai ao ar.</p><button class="btn sec2" id="zerar" style="margin-top:12px">Apagar meus dados deste aparelho</button></div>
+ <div class="card sec"><h3>Seus dados</h3><p class="muted" style="font-size:14px">Seu perfil fica salvo neste aparelho, sem cadastro. Para o ranking, a rádio guarda só seu apelido, avatar e números (pontos, minutos, curtidas) ligados a um código anônimo. Não guardamos nome completo, e-mail nem telefone. Recados e histórias que você envia ficam com a rádio só para responder e escolher o que vai ao ar.</p>
+ <label style="display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:700;cursor:pointer"><input type="checkbox" id="noRank" style="width:20px;height:20px;accent-color:var(--bl)"> Aparecer no ranking público com meu apelido</label>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn sec2" id="baixar">Baixar meus dados</button><button class="btn sec2" id="zerar">Apagar meus dados</button><button class="btn sec2" data-form="dados">Pedidos e denúncias</button></div>
+ <p class="muted" style="font-size:13px;margin-top:10px">Leia os <a href="privacidade.html">Termos de uso e a Política de privacidade</a>.</p></div>
 </section>
 
 <!-- MAIS -->
@@ -380,7 +383,7 @@ if(h===d){a.remove()}else{setTimeout(()=>{a.classList.add('sai');setTimeout(()=>
 </section>
 </main>
 
-<footer><div class="wrap">Rádio LGF · uma casa do Condado · Oferecimento: Talentiza RH</div></footer>
+<footer><div class="wrap">Rádio LGF · uma casa do Condado · Oferecimento: Talentiza RH · <a href="privacidade.html">Termos e privacidade</a></div></footer>
 
 <div class="mini" id="mini"><div class="bar" id="miniBar"></div><div class="wrap in">
  <img id="miniImg" alt=""><div><b id="miniT">—</b><small id="miniS">Prévia</small></div>
@@ -392,7 +395,7 @@ if(h===d){a.remove()}else{setTimeout(()=>{a.classList.add('sai');setTimeout(()=>
 <script>
 const STREAM='https://usa3.fastcast4u.com/proxy/radiolgf/stream';
 const INFO='https://usa3.fastcast4u.com:2199/rpc/radiolgf/streaminfo.get';
-const FORMS={recado:'PR6zK1',historia:'EqXx9l',loja:'rD6o7o',voto:'1Wl98g',lojaradio:'layrBk'};
+const FORMS={dados:'YjZk1q',recado:'PR6zK1',historia:'EqXx9l',loja:'rD6o7o',voto:'1Wl98g',lojaradio:'layrBk'};
 const PLAY='<path d="M8 5v14l11-7z"/>',PAUSE='<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -506,7 +509,7 @@ $$('.chip').forEach(c=>c.onclick=()=>{$$('.chip').forEach(x=>x.classList.remove(
 
 /* ---------- Tally (recado, história, voto, loja) ---------- */
 let pend=null;
-function abrir(tipo,extra){const id=FORMS[tipo];pend={tipo,extra};const op={layout:'modal',width:560,autoClose:2500,hiddenFields:Object.assign({uid:S.uid},extra||{}),onSubmit:()=>enviado()};
+function abrir(tipo,extra){const id=FORMS[tipo];pend={tipo,extra};const op={layout:'modal',width:560,autoClose:2500,hiddenFields:Object.assign({uid:tipo==='dados'&&NET.uid?NET.uid:S.uid},extra||{}),onSubmit:()=>enviado()};
  if(window.Tally&&Tally.openPopup)Tally.openPopup(id,op);else{const u=new URL('https://tally.so/r/'+id);for(const[k,v]of Object.entries(op.hiddenFields))u.searchParams.set(k,v);window.open(u,'_blank')}}
 function enviado(){if(!pend)return;const{tipo,extra}=pend;pend=null;
  if(tipo==='recado'){S.msgs++;S.miss[hoje()+'r']=1;ganhar(10,'recado enviado')}
@@ -535,7 +538,9 @@ function render(){$('#ptsTop').textContent=S.pts;const i=nivel(),[a,n]=NIV[i],nx
  $('#badges').innerHTML=BAD.map(([b,e,t,dsc])=>`<div class="bdg ${S.badges[b]?'ok':''}"><div class="e">${e}</div><b>${t}</b><small>${dsc}</small></div>`).join('')}
 $('#avs').onclick=e=>{const b=e.target.closest('[data-av]');if(b){S.av=b.dataset.av;salvar();checar();render()}};
 $('#meNome').value=S.nome;$('#meNome').onchange=e=>{S.nome=e.target.value.trim();salvar();checar();render()};
-$('#zerar').onclick=()=>{if(confirm('Apagar seu perfil, pontos e conquistas deste aparelho?')){try{localStorage.removeItem(KEY)}catch(e){}S=novo();dia();salvar();$('#meNome').value='';render();missoes();lista();toast('Dados apagados deste aparelho.')}};
+$('#noRank').checked=!S.semRank;$('#noRank').onchange=e=>{S.semRank=!e.target.checked;salvar();toast(S.semRank?'Você saiu do ranking.':'Você voltou para o ranking.')};
+$('#baixar').onclick=()=>{const d=JSON.stringify({site:'Rádio LGF',gerado:new Date().toLocaleString('pt-BR'),codigoAnonimo:NET.uid||null,perfil:S},null,2);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d],{type:'application/json'}));a.download='meus-dados-radio-lgf.json';document.body.appendChild(a);a.click();a.remove()};
+$('#zerar').onclick=()=>{if(confirm('Apagar seu perfil, pontos e conquistas deste aparelho e seu apelido e curtidas do ranking?')){if(NET.apagar)NET.apagar();try{localStorage.removeItem(KEY)}catch(e){}S=novo();S.semRank=true;$('#noRank').checked=false;dia();salvar();$('#meNome').value='';render();missoes();lista();toast('Dados apagados deste aparelho.')}};
 
 
 /* ---------- loja da rádio ---------- */
@@ -577,7 +582,8 @@ try{
  const app=initializeApp(CFG),db=F.getDatabase(app),auth=Au.getAuth(app);
  const u=await new Promise(res=>{Au.onAuthStateChanged(auth,x=>{if(x)res(x);else Au.signInAnonymously(auth).catch(()=>res(null))});setTimeout(()=>res(null),9000)});
  if(u){
-  const uid=u.uid,R=p=>F.ref(db,p);NET.ok=true;
+  const uid=u.uid,R=p=>F.ref(db,p);NET.ok=true;NET.uid=uid;
+  NET.apagar=()=>Promise.all([F.remove(R('u/'+uid)),F.remove(R('ul/'+uid))]).catch(()=>{});
   const esc=A.esc;
   /* presença */
   const me=R('online/'+uid);let ao=false;
@@ -588,7 +594,7 @@ try{
   F.onValue(R('online'),s=>{const v=s.val()||{},now=Date.now();let n=0,o=0;for(const k in v){if(now-(v[k].t||0)<300000){n++;if(v[k].ao)o++}}const g=document.getElementById('gente');if(g)g.textContent='👥 '+n+(n===1?' pessoa':' pessoas')+' no site agora · 🎧 '+o+' ouvindo'});
   /* perfil público (apelido, avatar e números) */
   let tm=null,last='';
-  NET.perfil=()=>{clearTimeout(tm);tm=setTimeout(()=>{const S=A.S();const d={nome:(S.nome||'Ouvinte').slice(0,24),av:S.av||'🎧',pts:S.pts,seqV:A.seqVisita(),seqO:A.seqOuvir(),min:S.min,curt:S.curt.length,msgs:S.msgs+S.hist,votos:Object.keys(S.votos).length,badges:A.BADN()};const k=JSON.stringify(d);if(k===last)return;last=k;F.set(R('u/'+uid),Object.assign(d,{upd:F.serverTimestamp()})).catch(e=>{last=''})},1500)};
+  NET.perfil=()=>{clearTimeout(tm);tm=setTimeout(()=>{const S=A.S();if(S.semRank){if(last!=='x'){last='x';F.remove(R('u/'+uid)).catch(()=>{last=''})}return}const d={nome:(S.nome||'Ouvinte').slice(0,24),av:S.av||'🎧',pts:S.pts,seqV:A.seqVisita(),seqO:A.seqOuvir(),min:S.min,curt:S.curt.length,msgs:S.msgs+S.hist,votos:Object.keys(S.votos).length,badges:A.BADN()};const k=JSON.stringify(d);if(k===last)return;last=k;F.set(R('u/'+uid),Object.assign(d,{upd:F.serverTimestamp()})).catch(e=>{last=''})},1500)};
   NET.perfil();
   /* curtidas e plays */
   F.onValue(R('likes'),s=>{NET.likes=s.val()||{};A.lista()});
