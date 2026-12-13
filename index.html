@@ -194,9 +194,48 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0;color:var
 .post img{width:100%;height:100%;object-fit:cover}
 
 @media(max-width:760px){.songs{grid-template-columns:repeat(2,1fr);gap:10px}.live .deck{order:-1}.song .im button{width:40px;height:40px}.acts button,.acts a{font-size:12px}}
+/* abertura (onda que enche a tela) */
+#abre{position:fixed;inset:0;z-index:999;background:var(--bg);display:grid;place-items:center;overflow:hidden;transition:opacity .25s}
+#abre.sai{opacity:0;pointer-events:none}
+#abre .in{display:flex;flex-direction:column;align-items:center;position:relative;z-index:2;animation:abPop .4s cubic-bezier(.3,1.5,.5,1) both}
+#abre .lg{font-weight:900;background:var(--or);color:#1A0A00;border-radius:12px;padding:8px 16px;font-size:34px;letter-spacing:-.02em}
+#abre .nm{font-weight:900;font-size:17px;margin-top:8px;letter-spacing:.02em}
+#abre .bars{display:flex;gap:6px;align-items:center;height:64px;margin-top:14px}
+#abre .bars i{width:7px;height:12px;border-radius:4px;background:var(--bl);animation:abWave .5s ease-in-out infinite alternate}
+#abre .bars i:nth-child(2){animation-delay:.08s}#abre .bars i:nth-child(3){animation-delay:.16s}#abre .bars i:nth-child(4){animation-delay:.24s}#abre .bars i:nth-child(5){animation-delay:.32s}
+#abre .fl{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:var(--bl);transform:scale(0);animation:abFlood .45s .95s cubic-bezier(.7,0,.3,1) forwards;z-index:1}
+@keyframes abPop{from{transform:scale(.6);opacity:0}}
+@keyframes abWave{to{height:56px}}
+@keyframes abFlood{to{transform:scale(60)}}
+/* voto registrado (check que pulsa) */
+#votoOk{position:fixed;inset:0;z-index:998;background:color-mix(in srgb,var(--bg) 92%,transparent);display:grid;place-items:center;padding:24px;backdrop-filter:blur(6px)}
+#votoOk .bx{width:min(100%,360px);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+#votoOk .ck{width:76px;height:76px;border-radius:50%;background:var(--ok);display:grid;place-items:center;animation:vkPulse .5s cubic-bezier(.3,1.6,.5,1) both}
+#votoOk .ck path{stroke-dasharray:30;stroke-dashoffset:30;animation:vkDraw .35s .35s forwards}
+#votoOk h2{margin:0;font-size:28px;font-weight:900;letter-spacing:-.01em}
+#votoOk .cd{background:var(--bl);border-radius:16px;padding:12px;display:flex;gap:12px;align-items:center;text-align:left;width:100%;animation:vkUp .35s .55s both}
+#votoOk .cd img{width:60px;height:60px;border-radius:10px;object-fit:cover}
+#votoOk .cd b{display:block;font-size:17px;line-height:1.15}
+#votoOk .cd small{opacity:.9}
+#votoOk button{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--tx);font-family:inherit;font-weight:800;font-size:16px;cursor:pointer;animation:vkUp .3s .75s both}
+#votoOk button:active{transform:scale(.97)}
+@keyframes vkPulse{from{transform:scale(0)}}
+@keyframes vkDraw{to{stroke-dashoffset:0}}
+@keyframes vkUp{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){#abre *,#votoOk *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 </style>
 </head>
 <body>
+<div id="abre" aria-hidden="true"><div class="in"><span class="lg">LGF</span><span class="nm">RÁDIO</span><div class="bars"><i></i><i></i><i></i><i></i><i></i></div></div><div class="fl"></div></div>
+<script>{const a=document.getElementById('abre');let h='';const d=new Date().toDateString();try{h=localStorage.getItem('lgfAbre');localStorage.setItem('lgfAbre',d)}catch(e){}
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(h===d){a.remove()}else{setTimeout(()=>{a.classList.add('sai');setTimeout(()=>a.remove(),300)},rm?400:1300)}}</script>
+<div id="votoOk" hidden role="dialog" aria-modal="true" aria-labelledby="vkT"><div class="bx">
+ <div class="ck"><svg width="36" height="36" viewBox="0 0 30 30" fill="none" stroke="#0B1020" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15.5l5.5 5.5L23 9.5"/></svg></div>
+ <h2 id="vkT">Voto registrado!</h2>
+ <div class="cd"><img id="vkCapa" alt=""><div><b id="vkMus"></b><small>O resultado sai na sexta</small></div></div>
+ <button id="vkVolta">Voltar para a rádio</button>
+</div></div>
 <header><div class="wrap top">
  <a class="logo" href="#aovivo" aria-label="Rádio LGF"><b>LGF</b><i>RÁDIO</i></a>
  <nav class="tabs" id="tabs">
@@ -469,10 +508,11 @@ function abrir(tipo,extra){const id=FORMS[tipo];pend={tipo,extra};const op={layo
 function enviado(){if(!pend)return;const{tipo,extra}=pend;pend=null;
  if(tipo==='recado'){S.msgs++;S.miss[hoje()+'r']=1;ganhar(10,'recado enviado')}
  if(tipo==='historia'){S.hist++;S.miss[hoje()+'r']=1;ganhar(25,'história enviada')}
- if(tipo==='voto'){S.votos[extra.semana]=extra.musica_id;S.miss[hoje()+'r']=1;ganhar(5,'voto registrado');lista();votoInfo()}
+ if(tipo==='voto'){S.votos[extra.semana]=extra.musica_id;S.miss[hoje()+'r']=1;ganhar(5,'voto registrado');lista();votoInfo();setTimeout(()=>votoOk(extra.musica_id),2600)}
  if(tipo==='loja'||tipo==='lojaradio')toast('📬 Combinado! A gente avisa quando a loja abrir.');
  missoes()}
-function votar(id){const m=MUS.find(x=>x.id===id);if(NET.ok&&NET.votar){NET.votar(id).then(()=>{S.votos[semana()]=id;S.miss[hoje()+'r']=1;ganhar(5,'voto em '+m.t);lista();votoInfo()}).catch(()=>toast('Seu voto desta semana já foi registrado.'))}else abrir('voto',{musica:m.t,musica_id:id,semana:semana()})}
+function votoOk(id){const m=MUS.find(x=>x.id===id);if(!m)return;const o=$('#votoOk');$('#vkMus').textContent=m.t;$('#vkCapa').src='capas/'+id+'.jpg';o.hidden=false;const bx=o.querySelector('.bx');const c=bx.innerHTML;bx.innerHTML='';void bx.offsetWidth;bx.innerHTML=c;$('#vkMus').textContent=m.t;$('#vkCapa').src='capas/'+id+'.jpg';$('#vkVolta').onclick=()=>{o.hidden=true;location.hash='aovivo'};$('#vkVolta').focus()}
+function votar(id){const m=MUS.find(x=>x.id===id);if(NET.ok&&NET.votar){NET.votar(id).then(()=>{S.votos[semana()]=id;S.miss[hoje()+'r']=1;ganhar(5,'voto em '+m.t);lista();votoInfo();votoOk(id)}).catch(()=>toast('Seu voto desta semana já foi registrado.'))}else abrir('voto',{musica:m.t,musica_id:id,semana:semana()})}
 $$('[data-form]').forEach(b=>b.onclick=()=>abrir(b.dataset.form));
 function votoInfo(){const v=S.votos[semana()];const m=v&&MUS.find(x=>x.id===v);$('#votoInfo').textContent=m?'Seu voto desta semana: '+m.t:'Você ainda não votou esta semana.'}
 
