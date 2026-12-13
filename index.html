@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--ux-imp:#FF6B1A;--ux-ink:#1A0A00;--bg:#0B1020;--bg2:#121933;--card:#161F3D;--line:#25305A;--tx:#F4F6FF;--mut:#9AA6CF;--or:#FF6B1A;--or2:#FF8A3D;--bl:#1E5BFF;--bl2:#5C8BFF;--ok:#2BD67B;--r:18px}
+:root{--ux-imp:#FF6B1A;--ux-ink:#1A0A00;--ux-exp-bg:#0B1020;--ux-exp-tx:#F4F6FF;--bg:#0B1020;--bg2:#121933;--card:#161F3D;--line:#25305A;--tx:#F4F6FF;--mut:#9AA6CF;--or:#FF6B1A;--or2:#FF8A3D;--bl:#1E5BFF;--bl2:#5C8BFF;--ok:#2BD67B;--r:18px}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--tx);font-family:Nunito,system-ui,sans-serif;line-height:1.5;min-height:100vh;padding-bottom:90px}
@@ -239,6 +239,13 @@ footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0;color:var
 }
 .vk-av{margin-top:4px;font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
 .vk-av button{min-height:40px;padding:8px 14px;border-radius:12px;border:2px solid var(--or)!important;width:auto!important;animation:none!important;font-size:14px!important}
+.xp-cv{width:100%;aspect-ratio:1;max-height:62vh;background-size:cover;background-position:center}
+.xp{padding:18px max(5vw,16px) calc(40px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.xp h2{font-size:30px;font-weight:900;line-height:1.05;letter-spacing:-.02em;margin:0}
+.xp .meta{color:var(--mut);margin:6px 0 16px}
+.xp .nums{display:flex;gap:18px;margin-bottom:18px;color:var(--mut);font-size:14px}.xp .nums b{display:block;color:var(--tx);font-size:22px;font-weight:900}
+.xp .acs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:900px){.ux-exp .xp-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100%;align-items:center}.xp-cv{max-height:100vh;height:100%}}
 </style>
 </head>
 <body>
@@ -534,6 +541,24 @@ function enviado(){if(!pend)return;const{tipo,extra}=pend;pend=null;
 function votoOk(id){const m=MUS.find(x=>x.id===id);if(!m)return;const o=$('#votoOk');$('#vkMus').textContent=m.t;$('#vkCapa').src='capas/'+id+'.jpg';o.hidden=false;const bx=o.querySelector('.bx');const c=bx.innerHTML;bx.innerHTML='';void bx.offsetWidth;bx.innerHTML=c;$('#vkMus').textContent=m.t;$('#vkCapa').src='capas/'+id+'.jpg';$('#vkVolta').onclick=()=>{o.hidden=true;location.hash='aovivo'};let ult=0;try{ult=+localStorage.getItem('lgfAvaliou')||0}catch(e){}const av=$('#vkAv');av.hidden=Date.now()-ult<30*864e5;$('#vkAvB').onclick=()=>{try{localStorage.setItem('lgfAvaliou',Date.now())}catch(e){}o.hidden=true;abrir('avalia',{momento:'voto'})};$('#vkVolta').focus()}
 function votar(id){const m=MUS.find(x=>x.id===id);if(NET.ok&&NET.votar){NET.votar(id).then(()=>{S.votos[semana()]=id;S.miss[hoje()+'r']=1;ganhar(5,'voto em '+m.t);lista();votoInfo();votoOk(id)}).catch(()=>toast('Seu voto desta semana já foi registrado.'))}else abrir('voto',{musica:m.t,musica_id:id,semana:semana()})}
 $$('[data-form]').forEach(b=>b.onclick=()=>abrir(b.dataset.form));
+/* expandir o cartão da música */
+$('#songs').addEventListener('click',e=>{if(e.target.closest('button,a'))return;const c=e.target.closest('.song');if(!c||!window.UX||!UX.expandir)return;
+ const m=MUS.find(x=>x.id===c.dataset.id);if(!m)return;const q=s=>c.querySelector(s);const lk=(NET.likes||{})[m.id]||0,pl=(NET.plays||{})[m.id]||0;
+ const w=document.createElement('div');w.className='xp-wrap';
+ const v=q('[data-vote]'),podeVotar=v&&!v.disabled&&!v.classList.contains('voted'),curtiu=S.curt.includes(m.id);
+ w.innerHTML=`<div class="xp-cv" style="background-image:url(capas/${m.id}.jpg)"></div><div class="xp"><h2></h2><div class="meta">Landa · ${Math.floor(m.d/60)}:${String(m.d%60).padStart(2,'0')}</div>
+  <div class="nums"><span><b>${lk}</b>curtidas</span><span><b>${pl}</b>vezes ouvida</span></div>
+  <div class="acs"><button class="btn" data-x="play">▶ Ouvir a prévia</button>${podeVotar?'<button class="btn" data-x="vote">🗳️ Votar</button>':'<button class="btn sec2" disabled>'+(v&&v.classList.contains('voted')?'✓ Seu voto':'Voto da semana feito')+'</button>'}
+  <button class="btn sec2" data-x="like">${curtiu?'💔 Descurtir':'❤ Curtir'}</button><button class="btn sec2" data-x="share">↗ Compartilhar</button></div></div>`;
+ w.querySelector('h2').textContent=m.t;
+ const ov=UX.expandir(q('.im')||c,w);
+ w.addEventListener('click',ev=>{const b=ev.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+  if(x==='play'){q('[data-play]')&&q('[data-play]').click()}
+  if(x==='vote'){ov.fechar();setTimeout(()=>{const vv=document.querySelector(`[data-vote="${m.id}"]`);vv&&vv.click()},460)}
+  if(x==='like'){q('[data-like]')&&q('[data-like]').click();b.textContent=S.curt.includes(m.id)?'💔 Descurtir':'❤ Curtir'}
+  if(x==='share'){const u=location.origin+location.pathname+'#musicas',tx='Escuta "'+m.t+'" na Rádio LGF';if(navigator.share)navigator.share({title:m.t,text:tx,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(tx+' '+u).then(()=>toast('Link copiado!')).catch(()=>{})}});
+});
+
 function votoInfo(){const v=S.votos[semana()];const m=v&&MUS.find(x=>x.id===v);$('#votoInfo').textContent=m?'Seu voto desta semana: '+m.t:'Você ainda não votou esta semana.'}
 
 /* ---------- desafios ---------- */
