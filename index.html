@@ -100,6 +100,14 @@ h3{font-weight:800;font-size:18px}
 /* músicas */
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
 .tools input{flex:1;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--tx);font:inherit}
+.novas{margin:0 0 16px;padding:14px;border-radius:18px;background:var(--navy);color:#F4F6FF}
+.novas h3{margin:0 0 10px;font-size:16px}
+.novas-l{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}
+.nv{flex:0 0 auto;min-width:240px;display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:inherit;text-align:left;scroll-snap-align:start}
+.nv .im{width:52px;height:52px;border-radius:10px;background-size:cover;background-position:center;flex:none}
+.nv .tx{flex:1;display:flex;flex-direction:column}.nv small{opacity:.75}
+.nv svg{width:34px;height:34px;padding:8px;border-radius:50%;background:var(--or);fill:#fff;flex:none}
+.nova{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;background:var(--or);color:#fff;font-size:10px;font-weight:900;vertical-align:middle;letter-spacing:.5px}
 .chip{padding:9px 14px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14px}
 .chip.on{background:var(--or);border-color:var(--or);color:#1A0A00}
 .songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
@@ -334,9 +342,14 @@ if(h===d){a.remove()}else{setTimeout(()=>{a.classList.add('sai');setTimeout(()=>
 <section class="panel" data-p="musicas">
  <h2>Músicas da Landa</h2>
  <p class="sub">Escuta, curte, vota na música da semana e baixa as que você mais gosta.</p>
+ <div class="novas" id="novas" hidden>
+  <h3>🔥 Músicas novas</h3>
+  <div class="novas-l" id="novasL"></div>
+ </div>
  <div class="tools">
   <input id="busca" type="search" placeholder="Buscar música…" aria-label="Buscar música">
   <button class="chip on" data-f="todas">Todas</button>
+  <button class="chip" data-f="novas">🔥 Novas</button>
   <button class="chip" data-f="curtidas">❤ Curtidas</button>
   <button class="chip" data-f="sorte">🎲 Surpreenda</button>
  </div>
@@ -523,12 +536,17 @@ $('#miniPb').onclick=()=>{if(curPrev)tocarPrev(curPrev)};
 
 /* ---------- músicas ---------- */
 let filtro='todas';
+/* música nova = lançada há até 30 dias (campo "nova" no musicas.json) */
+const ehNova=m=>!!m.nova&&(Date.now()-new Date(m.nova+'T12:00:00'))<30*864e5;
+function novas(){const l=MUS.filter(ehNova).sort((a,b)=>b.nova.localeCompare(a.nova));const box=$('#novas');if(!box)return;box.hidden=!l.length;
+ $('#novasL').innerHTML=l.map(m=>`<button class="nv" data-play="${m.id}" aria-label="Ouvir ${esc(m.t)}"><span class="im" style="background-image:url(capas/${m.id}.jpg)"></span><span class="tx"><b>${esc(m.t)}</b><small>Lançada em ${m.nova.split('-').reverse().slice(0,2).join('/')}</small></span><svg viewBox="0 0 24 24">${PLAY}</svg></button>`).join('')}
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function lista(){const q=($('#busca').value||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');let l=MUS.filter(m=>m.t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(q));
+ if(filtro==='novas')l=l.filter(ehNova);
  if(filtro==='curtidas')l=l.filter(m=>S.curt.includes(m.id));if(filtro==='sorte')l=[...l].sort(()=>Math.random()-.5);
  const sem=semana(),votou=S.votos[sem];
  $('#songs').innerHTML=l.length?l.map(m=>`<div class="song ${curPrev===m.id?'cur':''}" data-id="${m.id}"><div class="im" style="background-image:url(capas/${m.id}.jpg)"><button aria-label="Ouvir ${esc(m.t)}" data-play="${m.id}"><svg viewBox="0 0 24 24">${curPrev===m.id&&!prev.paused?PAUSE:PLAY}</svg></button></div>
- <div class="bd"><b>${esc(m.t)}</b><small>Landa · ${mmss(m.d)}${NET.likes[m.id]?' · ❤ '+NET.likes[m.id]:''}${NET.plays[m.id]?' · ▶ '+NET.plays[m.id]:''}</small><div class="acts">
+ <div class="bd"><b>${esc(m.t)}${ehNova(m)?' <span class="nova">NOVA</span>':''}</b><small>Landa · ${mmss(m.d)}${NET.likes[m.id]?' · ❤ '+NET.likes[m.id]:''}${NET.plays[m.id]?' · ▶ '+NET.plays[m.id]:''}</small><div class="acts">
  <button data-like="${m.id}" class="${S.curt.includes(m.id)?'liked':''}" aria-label="Curtir">${S.curt.includes(m.id)?'❤':'♡'}</button>
  <button data-vote="${m.id}" class="${votou===m.id?'voted':''}" ${votou&&votou!==m.id?'disabled style="opacity:.4"':''} aria-label="Votar">🗳️ ${votou===m.id?'Votou':'Votar'}</button>
  <a href="musicas/${m.id}.mp3" download="${esc(m.t)} - Landa (Rádio LGF).mp3" data-dl="${m.id}" aria-label="Baixar">⬇</a></div></div></div>`).join(''):'<p class="muted">Nenhuma música por aqui ainda.</p>'}
@@ -538,6 +556,7 @@ $('#songs').addEventListener('click',e=>{const p=e.target.closest('[data-play]')
  if(v&&!v.disabled)votar(v.dataset.vote);
  if(d&&!S.baix.includes(d.dataset.dl)){S.baix.push(d.dataset.dl);ganhar(2,'baixou uma música')}});
 $('#busca').oninput=lista;
+$('#novasL').addEventListener('click',e=>{const p=e.target.closest('[data-play]');if(p)tocarPrev(p.dataset.play)});
 $$('.chip').forEach(c=>c.onclick=()=>{$$('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');filtro=c.dataset.f;lista()});
 
 /* ---------- Tally (recado, história, voto, loja) ---------- */
@@ -616,7 +635,7 @@ function aba(){const t=(location.hash||'#aovivo').slice(1);const ok=$$('.panel')
 addEventListener('hashchange',aba);
 
 /* ---------- início ---------- */
-fetch('musicas.json').then(r=>r.json()).then(l=>{MUS=l.map((m,i)=>Object.assign(m,{n:i}));lista();$('#npCover').style.backgroundImage='url(capas/'+MUS[Math.floor(Math.random()*MUS.length)].id+'.jpg)';info();setInterval(info,20000)}).catch(()=>{});
+fetch('musicas.json').then(r=>r.json()).then(l=>{MUS=l.map((m,i)=>Object.assign(m,{n:i}));lista();novas();$('#npCover').style.backgroundImage='url(capas/'+MUS[Math.floor(Math.random()*MUS.length)].id+'.jpg)';info();setInterval(info,20000)}).catch(()=>{});
 const primeiraHoje=!S.miss[hoje()+'visit'];if(primeiraHoje){S.miss[hoje()+'visit']=1;S.pts+=2;dia().a+=2;salvar();setTimeout(()=>toast('👋 Bom te ver! +2 pela visita de hoje · sequência: '+seqVisita()+' dia(s)'),800)}
 $('#ganhaPlay').addEventListener('click',()=>{const id=$('#ganhadora').dataset.id;if(id)tocarPrev(id)});
 window.APP={S:()=>S,lista,semana,semanaAnterior,hoje,esc,capaDe:t=>capaDe(t),seqVisita,seqOuvir,BADN:()=>Object.keys(S.badges).length,MUS:()=>MUS};
