@@ -14,7 +14,7 @@
 /* faixa de Natal no Ao vivo */
 .natal-banner{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin:0 0 22px;padding:16px 20px 16px 10px;border-radius:22px;background:#0B1E5B;color:#F4F6FF;position:relative;overflow:hidden}
 .natal-banner::after{content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,26,.35),transparent 70%)}
-.natal-banner .noel{width:112px;height:auto;border-radius:16px;display:block;box-shadow:0 8px 20px -10px rgba(0,0,0,.6)}
+.natal-banner .noel{width:112px;height:auto;border-radius:16px;display:block;box-shadow:0 8px 20px -10px rgba(0,0,0,.6);transition:opacity .3s;aspect-ratio:161/200;object-fit:cover}
 .natal-banner>div{min-width:0}
 .natal-banner h2{margin:0;font-size:22px;line-height:1.15}
 .natal-banner p{margin:6px 0 0;opacity:.85}

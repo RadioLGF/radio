@@ -21,7 +21,8 @@
 
  const GORRO='<svg class="gorro" viewBox="0 0 40 34" aria-hidden="true"><path d="M4 26 C8 10 20 2 33 6 L28 26 Z" fill="#FF6B1A"/><rect x="1" y="23" width="30" height="8" rx="4" fill="#1E5BFF"/><circle cx="34" cy="6" r="5" fill="#1E5BFF"/></svg>';
 
- const NOEL='<img class="noel" src="social/mamae-landa.jpg" width="161" height="200" alt="Landa de Mamãe Noel, com fone branco da Rádio LGF, segurando um presente">';
+ const POSES=['mamae-landa','mamae-landa-acenando','mamae-landa-microfone','mamae-landa-presentes'];
+ const NOEL='<img class="noel" src="social/'+POSES[new Date().getDate()%POSES.length]+'.jpg" width="161" height="200" alt="Landa de Mamãe Noel, com fone branco da Rádio LGF, segurando um presente">';
 
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -30,6 +31,8 @@
   const b=document.createElement('div');b.className='natal-banner';
   b.innerHTML=NOEL+`<div><h2>É Natal na Rádio LGF! 🎄</h2><p>A Mamãe Landa trouxe músicas novas de presente pra você. Abre o seu: aperta o play e vem pra roda.</p><div class="bolas" id="bolas"></div></div>`;
   live.prepend(b);
+  const im=b.querySelector('.noel');let i=POSES.indexOf(im.src.split('/').pop().replace('.jpg',''));
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{i=(i+1)%POSES.length;im.style.opacity=0;setTimeout(()=>{im.src='social/'+POSES[i]+'.jpg';im.style.opacity=1},300)},7000);
   bolas();
  }
 
