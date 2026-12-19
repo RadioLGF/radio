@@ -7,7 +7,7 @@
 <meta name="description" content="Rádio LGF: rádio independente com músicas originais da Landa, feitas a partir de histórias reais. Ouça ao vivo, vote, mande recado e ganhe conquistas.">
 <meta name="theme-color" content="#F4F6FF">
 <link rel="stylesheet" href="ux.css">
-<link rel="stylesheet" href="natal.css">
+<link rel="stylesheet" href="natal.css?v=3">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -696,6 +696,6 @@ try{
   it.push(['↗ Compartilhar',()=>{const u=location.origin+location.pathname+'#musicas',tx='Escuta "'+t+'" na Rádio LGF';if(navigator.share)navigator.share({title:t,text:tx,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(tx+' '+u).then(()=>toast('Link copiado!')).catch(()=>{})}]);
   return{titulo:t,itens:it}}}}</script>
 <script src="ux.js" defer></script>
-<script src="natal.js" defer></script>
+<script src="natal.js?v=3" defer></script>
 </body>
 </html>
