@@ -1,0 +1,30 @@
+/* Natal LGF — ativo de 1/12 a 6/1 (classe .natal no <html>) */
+.natal header{overflow:visible}
+.pisca{position:absolute;left:0;right:0;bottom:-20px;height:30px;pointer-events:none;z-index:31}
+.pisca svg{width:100%;height:100%;display:block;overflow:visible}
+.pisca .fio{fill:none;stroke:#0B1E5B;stroke-width:1.6;opacity:.55}
+.pisca .lp{animation:pisca 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center top}
+.pisca .lp ellipse{filter:drop-shadow(0 0 4px currentColor)}
+@keyframes pisca{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* gorro no logo */
+.natal .logo{position:relative}
+.natal .logo .gorro{position:absolute;left:-9px;top:-9px;width:30px;height:26px;transform:rotate(-18deg);pointer-events:none}
+
+/* faixa de Natal no Ao vivo */
+.natal-banner{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin:0 0 22px;padding:16px 20px 16px 10px;border-radius:22px;background:#0B1E5B;color:#F4F6FF;position:relative;overflow:hidden}
+.natal-banner::after{content:"";position:absolute;inset:auto -40px -60px auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,26,.35),transparent 70%)}
+.natal-banner .noel{width:112px;height:auto}
+.natal-banner>div{min-width:0}
+.natal-banner h2{margin:0;font-size:22px;line-height:1.15}
+.natal-banner p{margin:6px 0 0;opacity:.85}
+.natal-banner .bolas{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;position:relative;z-index:1}
+.bola{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:0;color:inherit;padding:0;cursor:pointer}
+.bola::before{content:"";width:1px;height:10px;background:rgba(244,246,255,.5)}
+.bola .tp{width:12px;height:6px;border-radius:2px;background:#F4F6FF}
+.bola .bl{display:grid;place-items:center;min-width:118px;max-width:160px;padding:14px 14px;border-radius:999px;font-weight:900;font-size:13px;line-height:1.15;text-align:center;color:#fff;background:radial-gradient(circle at 30% 30%,#FFA066,#FF6B1A 55%,#C2410C);box-shadow:inset -4px -6px 0 rgba(0,0,0,.12),0 6px 14px rgba(0,0,0,.25);transition:transform .2s}
+.bola:nth-child(2n) .bl{background:radial-gradient(circle at 30% 30%,#7FA2FF,#1E5BFF 55%,#0B3BB8)}
+.bola:hover .bl,.bola:focus-visible .bl{transform:rotate(-4deg) scale(1.05)}
+.bola .bl small{display:block;font-size:10px;font-weight:700;opacity:.9;margin-top:2px}
+@media(max-width:640px){.natal-banner{grid-template-columns:72px 1fr;align-items:start;padding:14px 0 14px 10px}.natal-banner .noel{width:72px;margin-top:4px}.natal-banner h2{font-size:18px}.natal-banner p{font-size:14px;padding-right:14px}.natal-banner .bolas{flex-wrap:nowrap;overflow-x:auto;padding-right:14px;scrollbar-width:none}.natal-banner .bolas::-webkit-scrollbar{display:none}.bola{flex:none}.bola .bl{min-width:104px;padding:12px}}
+@media(prefers-reduced-motion:reduce){.pisca .lp{animation:none}}

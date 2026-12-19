@@ -7,6 +7,7 @@
 <meta name="description" content="Rádio LGF: rádio independente com músicas originais da Landa, feitas a partir de histórias reais. Ouça ao vivo, vote, mande recado e ganhe conquistas.">
 <meta name="theme-color" content="#F4F6FF">
 <link rel="stylesheet" href="ux.css">
+<link rel="stylesheet" href="natal.css">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -635,7 +636,7 @@ function aba(){const t=(location.hash||'#aovivo').slice(1);const ok=$$('.panel')
 addEventListener('hashchange',aba);
 
 /* ---------- início ---------- */
-fetch('musicas.json').then(r=>r.json()).then(l=>{MUS=l.map((m,i)=>Object.assign(m,{n:i}));lista();novas();$('#npCover').style.backgroundImage='url(capas/'+MUS[Math.floor(Math.random()*MUS.length)].id+'.jpg)';info();setInterval(info,20000)}).catch(()=>{});
+fetch('musicas.json').then(r=>r.json()).then(l=>{MUS=l.map((m,i)=>Object.assign(m,{n:i}));lista();novas();window.MUS=MUS;window.tocarPrev=tocarPrev;dispatchEvent(new Event('lgf:musicas'));$('#npCover').style.backgroundImage='url(capas/'+MUS[Math.floor(Math.random()*MUS.length)].id+'.jpg)';info();setInterval(info,20000)}).catch(()=>{});
 const primeiraHoje=!S.miss[hoje()+'visit'];if(primeiraHoje){S.miss[hoje()+'visit']=1;S.pts+=2;dia().a+=2;salvar();setTimeout(()=>toast('👋 Bom te ver! +2 pela visita de hoje · sequência: '+seqVisita()+' dia(s)'),800)}
 $('#ganhaPlay').addEventListener('click',()=>{const id=$('#ganhadora').dataset.id;if(id)tocarPrev(id)});
 window.APP={S:()=>S,lista,semana,semanaAnterior,hoje,esc,capaDe:t=>capaDe(t),seqVisita,seqOuvir,BADN:()=>Object.keys(S.badges).length,MUS:()=>MUS};
@@ -695,5 +696,6 @@ try{
   it.push(['↗ Compartilhar',()=>{const u=location.origin+location.pathname+'#musicas',tx='Escuta "'+t+'" na Rádio LGF';if(navigator.share)navigator.share({title:t,text:tx,url:u}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(tx+' '+u).then(()=>toast('Link copiado!')).catch(()=>{})}]);
   return{titulo:t,itens:it}}}}</script>
 <script src="ux.js" defer></script>
+<script src="natal.js" defer></script>
 </body>
 </html>
