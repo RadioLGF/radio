@@ -93,8 +93,9 @@ nav.toc a{border:1px solid var(--line);border-radius:99px;padding:6px 12px;text-
  </table></div>
  <h3>Base legal</h3>
  <p>Recados, histórias e pedidos usam o seu consentimento, que você dá ao marcar a caixinha no formulário e pode retirar quando quiser. O ranking e as contagens usam o interesse legítimo da rádio em funcionar como uma comunidade, com o mínimo de dados e sem identificar você.</p>
- <h3>Cookies e armazenamento</h3>
- <p>O site não usa cookies de publicidade nem de análise. Ele guarda no seu navegador apenas o necessário para funcionar: seu perfil, o aviso de que a abertura já foi vista hoje e o código anônimo do ranking. Por isso não há banner de cookies.</p>
+ <h3 id="cookies">Cookies e armazenamento</h3>
+ <p>O site não usa cookies de publicidade. Ele guarda no seu navegador o necessário para funcionar: seu perfil, o aviso de que a abertura já foi vista hoje, o código anônimo do ranking e a sua escolha sobre cookies.</p>
+ <p>Com o seu aceite no aviso de cookies, usamos o PostHog para medir a audiência: páginas vistas, de onde a visita veio e em que você clicou, sem gravar a tela, sem ler os textos da página e sem ler o que você digita. Se você recusar, o PostHog nem é carregado. Você pode mudar a escolha quando quiser em <a href="#" onclick="revisarCookies();return false">rever cookies</a>.</p>
 
  <h2 id="empresas">Quem mexe nos dados</h2>
  <p>A rádio usa estas empresas para funcionar. Algumas guardam dados fora do Brasil, com as garantias de proteção que elas oferecem.</p>
@@ -106,6 +107,7 @@ nav.toc a{border:1px solid var(--line);border-radius:99px;padding:6px 12px;text-
    <tr><td>Google Fonts</td><td>Fontes do site</td><td>Estados Unidos</td></tr>
    <tr><td>Tally</td><td>Formulários de recado, história, voto e pedidos</td><td>Bélgica (União Europeia)</td></tr>
    <tr><td>FastCast4u</td><td>Servidor que transmite o áudio ao vivo</td><td>Estados Unidos</td></tr>
+   <tr><td>PostHog</td><td>Medição de audiência, só com o seu aceite</td><td>Estados Unidos</td></tr>
   </tbody>
  </table></div>
  <p class="mut">Links para YouTube e Instagram levam para fora do site, e o uso dessas plataformas segue as regras delas.</p>
@@ -127,5 +129,6 @@ nav.toc a{border:1px solid var(--line);border-radius:99px;padding:6px 12px;text-
   <p class="mut" style="margin-top:14px">Rádio LGF · projeto independente, ainda sem CNPJ. Quando a rádio passar a vender produtos, os dados da empresa responsável vão aparecer aqui.</p>
  </div>
 </div>
+<script src="analytics.js" data-marca="lgf" data-site="radio-privacidade" data-cor="#FF6B1A" data-tinta="#1A0A00" data-fundo="#FFFFFF" data-texto="#0B1E5B" data-privacidade="#cookies" defer></script>
 </body>
 </html>
