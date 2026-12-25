@@ -1,18 +1,18 @@
 {
- "ciclo": "2026-12-11",
- "ate": "2026-12-17",
+ "ciclo": "2026-12-18",
+ "ate": "2026-12-24",
  "total_votos": 1,
  "ganhadora": {
-  "id": "meu-girassol-na-janela",
-  "titulo": "Meu Girassol na Janela",
+  "id": "mare-mansa",
+  "titulo": "Maré Mansa",
   "votos": 1
  },
  "ranking": [
   {
-   "id": "meu-girassol-na-janela",
-   "titulo": "Meu Girassol na Janela",
+   "id": "mare-mansa",
+   "titulo": "Maré Mansa",
    "votos": 1
   }
  ],
- "gerado_em": "2026-12-18T06:46-03:00"
+ "gerado_em": "2026-12-25T06:47-03:00"
 }
