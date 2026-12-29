@@ -28,3 +28,6 @@
 .bola .bl small{display:block;font-size:10px;font-weight:700;opacity:.9;margin-top:2px}
 @media(max-width:640px){.natal-banner{grid-template-columns:72px 1fr;align-items:start;padding:14px 0 14px 10px}.natal-banner .noel{width:72px;margin-top:4px}.natal-banner h2{font-size:18px}.natal-banner p{font-size:14px;padding-right:14px}.natal-banner .bolas{flex-wrap:nowrap;overflow-x:auto;padding-right:14px;scrollbar-width:none}.natal-banner .bolas::-webkit-scrollbar{display:none}.bola{flex:none}.bola .bl{min-width:104px;padding:12px}}
 @media(prefers-reduced-motion:reduce){.pisca .lp{animation:none}}
+
+/* Virada 2027: selo discreto, sem empurrar o player */
+.virada-tag{margin:0 0 10px;padding:8px 14px;border-radius:999px;background:var(--bg2,#E9EDFB);color:var(--tx,#0B1E5B);font-size:.85rem;text-align:center;border:1px solid rgba(30,91,255,.35)}

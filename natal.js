@@ -1,8 +1,16 @@
 /* Natal LGF — pisca-pisca, gorro no logo, Noel LGF (laranja com detalhes azuis) e bolinhas com as músicas de Natal.
-   Liga sozinho de 1/12 a 6/1. Para testar fora da data: ?natal=1 */
+   Natal: 1/12 a 26/12. Virada (só um selo discreto de 2027, sem Mamãe Landa): 27/12 a 6/1.
+   Plano 2027 da Rádio LGF aprovado pelo Jhonatan em 29/12/2026. Testes: ?natal=1 ou ?virada=1 */
 (function(){
- const d=new Date(),m=d.getMonth()+1,dia=d.getDate();
- const ativo=(m===12)||(m===1&&dia<=6)||/[?&]natal=1/.test(location.search);
+ const d=new Date(),m=d.getMonth()+1,dia=d.getDate(),q=location.search;
+ const ativo=(m===12&&dia<=26&&!/[?&]virada=1/.test(q))||/[?&]natal=1/.test(q);
+ const virada=!ativo&&((m===12&&dia>=27)||(m===1&&dia<=6)||/[?&]virada=1/.test(q));
+ if(virada){
+  const v=()=>{const live=document.querySelector('.panel[data-p=aovivo]');if(!live||live.querySelector('.virada-tag'))return;
+   const t=document.createElement('p');t.className='virada-tag';t.textContent='✨ 2027 começou com música nova na Rádio LGF. Obrigada por cada play no Natal!';live.prepend(t)};
+  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',v):v();
+  return;
+ }
  if(!ativo)return;
  document.documentElement.classList.add('natal');
  const COR=['#FF6B1A','#1E5BFF','#F4F6FF','#FFB27A','#8FB0FF'];
