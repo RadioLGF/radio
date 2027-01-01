@@ -1,18 +1,18 @@
 {
- "ciclo": "2026-12-18",
- "ate": "2026-12-24",
+ "ciclo": "2026-12-25",
+ "ate": "2026-12-31",
  "total_votos": 1,
  "ganhadora": {
-  "id": "mare-mansa",
-  "titulo": "Maré Mansa",
+  "id": "teu-abraco-e-meu-natal",
+  "titulo": "Teu Abraço é Meu Natal",
   "votos": 1
  },
  "ranking": [
   {
-   "id": "mare-mansa",
-   "titulo": "Maré Mansa",
+   "id": "teu-abraco-e-meu-natal",
+   "titulo": "Teu Abraço é Meu Natal",
    "votos": 1
   }
  ],
- "gerado_em": "2026-12-28T01:05-03:00"
+ "gerado_em": "2027-01-01T06:42-03:00"
 }
